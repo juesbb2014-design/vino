@@ -1,0 +1,532 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #fff;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+h1 {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: 30px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+h2 {
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    color: #e0e0e0;
+}
+
+/* 排名列表样式 */
+.tier-list {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 10px;
+    margin-bottom: 30px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.tier {
+    display: flex;
+    min-height: 100px;
+    margin-bottom: 5px;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.2s ease;
+}
+
+.tier:last-child {
+    margin-bottom: 0;
+}
+
+.tier:hover {
+    transform: scale(1.01);
+}
+
+.tier-label {
+    width: 100px;
+    min-width: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    letter-spacing: 2px;
+}
+
+.tier-content {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 10px;
+    gap: 10px;
+    min-height: 100px;
+    background: rgba(0, 0, 0, 0.2);
+    transition: background 0.3s ease;
+}
+
+.tier-content.drag-over {
+    background: rgba(255, 255, 255, 0.3);
+    box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.2);
+}
+
+/* 各等级颜色 */
+.tier-hang .tier-label {
+    background: linear-gradient(135deg, #ff4757 0%, #ff6b81 100%);
+}
+.tier-hang .tier-content {
+    background: rgba(255, 71, 87, 0.15);
+}
+
+.tier-dingjian .tier-label {
+    background: linear-gradient(135deg, #ff8c00 0%, #ffa502 100%);
+}
+.tier-dingjian .tier-content {
+    background: rgba(255, 140, 0, 0.15);
+}
+
+.tier-renshangren .tier-label {
+    background: linear-gradient(135deg, #ffd700 0%, #f9ca24 100%);
+    color: #333;
+}
+.tier-renshangren .tier-content {
+    background: rgba(255, 215, 0, 0.15);
+}
+
+.tier-npc .tier-label {
+    background: linear-gradient(135deg, #2ed573 0%, #7bed9f 100%);
+}
+.tier-npc .tier-content {
+    background: rgba(46, 213, 115, 0.15);
+}
+
+.tier-la .tier-label {
+    background: linear-gradient(135deg, #5352ed 0%, #70a1ff 100%);
+}
+.tier-la .tier-content {
+    background: rgba(83, 82, 237, 0.15);
+}
+
+/* 图片项样式 */
+.tier-item {
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: grab;
+    transition: all 0.2s ease;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.tier-item:hover {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.tier-item:active {
+    cursor: grabbing;
+}
+
+.tier-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tier-item .delete-btn {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 22px;
+    height: 22px;
+    background: #ff4757;
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.tier-item:hover .delete-btn {
+    display: flex;
+}
+
+/* 上传区域样式 */
+.upload-section {
+    margin-bottom: 30px;
+}
+
+.upload-area {
+    background: rgba(255, 255, 255, 0.1);
+    border: 3px dashed rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.upload-area:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.upload-area.drag-over {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: #48dbfb;
+    transform: scale(1.02);
+}
+
+.upload-prompt .upload-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 15px;
+}
+
+.upload-prompt p {
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.upload-prompt .upload-hint {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* 图片池样式 */
+.image-pool {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 30px;
+    backdrop-filter: blur(10px);
+}
+
+.pool-hint {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+    font-weight: normal;
+}
+
+.pool-content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    min-height: 100px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+}
+
+.pool-content:empty::after {
+    content: "暂无图片，请上传图片开始排名";
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 70px;
+}
+
+/* 操作按钮样式 */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    padding: 15px 30px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+}
+
+.btn-clear {
+    background: linear-gradient(135deg, #636e72, #b2bec3);
+    color: white;
+}
+
+.btn-clear:hover {
+    background: linear-gradient(135deg, #535c5f, #a0acb0);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.btn-export {
+    background: linear-gradient(135deg, #00b894, #00cec9);
+    color: white;
+}
+
+.btn-export:hover {
+    background: linear-gradient(135deg, #00a383, #00bdb8);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.btn-share {
+    background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+    color: white;
+}
+
+.btn-share:hover {
+    background: linear-gradient(135deg, #5b4cdb, #9187f5);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+.btn-copy {
+    padding: 10px 20px;
+    font-size: 1rem;
+    background: linear-gradient(135deg, #0984e3, #74b9ff);
+    color: white;
+}
+
+.btn-copy:hover {
+    background: linear-gradient(135deg, #0873cc, #63a8ee);
+}
+
+/* 分享弹窗样式 */
+.share-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(5px);
+}
+
+.share-modal.active {
+    display: flex;
+}
+
+.share-modal-content {
+    background: linear-gradient(135deg, #2d3436, #636e72);
+    padding: 30px;
+    border-radius: 20px;
+    max-width: 500px;
+    width: 90%;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    animation: modalFadeIn 0.3s ease;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.share-modal-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 30px;
+    height: 30px;
+    background: #ff4757;
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.share-modal-close:hover {
+    background: #ff6b7a;
+    transform: scale(1.1);
+}
+
+.share-modal-content h3 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.share-hint {
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.share-link-container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.share-link-container input {
+    flex: 1;
+    padding: 12px 15px;
+    border: none;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.3);
+    color: #fff;
+    font-size: 0.9rem;
+}
+
+.share-note {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.5);
+    text-align: center;
+}
+
+/* 图片预览弹窗样式 */
+.preview-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    z-index: 1001;
+    justify-content: center;
+    align-items: center;
+    cursor: zoom-out;
+}
+
+.preview-modal.active {
+    display: flex;
+}
+
+.preview-modal-content {
+    position: relative;
+    max-width: 90%;
+    max-height: 90%;
+    animation: previewFadeIn 0.3s ease;
+}
+
+@keyframes previewFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.preview-modal-content img {
+    max-width: 100%;
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 10px;
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+}
+
+.preview-modal-close {
+    position: absolute;
+    top: -15px;
+    right: -15px;
+    width: 40px;
+    height: 40px;
+    background: #ff4757;
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    z-index: 1002;
+}
+
+.preview-modal-close:hover {
+    background: #ff6b7a;
+    transform: scale(1.1);
+}
+
+/* 图片项点击提示 */
+.tier-item {
+    cursor: pointer;
+}
+
+.tier-item::after {
+    content: '🔍';
+    position: absolute;
+    bottom: 3px;
+    left: 3px;
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.tier-item:hover::after {
+    opacity: 1;
+}
+
+/* 拖拽时的样式 */
+.dragging {
+    opacity: 0.5;
+    transform: scale(0.9);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    .tier-label {
+        width: 60px;
+        min-width: 60px;
+        font-size: 1.2rem;
+    }
+
+    .tier-item {
+        width: 60px;
+        height: 60px;
+    }
+
+    .btn {
+        padding: 12px 20px;
+        font-size: 1rem;
+    }
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>从夯到拉 - 排名工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>🏆 从夯到拉 排名工具</h1>
+        
+        <!-- 排名区域 -->
+        <div class="tier-list">
+            <div class="tier tier-hang" data-tier="夯">
+                <div class="tier-label">夯</div>
+                <div class="tier-content" data-tier="夯"></div>
+            </div>
+            <div class="tier tier-dingjian" data-tier="顶尖">
+                <div class="tier-label">顶尖</div>
+                <div class="tier-content" data-tier="顶尖"></div>
+            </div>
+            <div class="tier tier-renshangren" data-tier="人上人">
+                <div class="tier-label">人上人</div>
+                <div class="tier-content" data-tier="人上人"></div>
+            </div>
+            <div class="tier tier-npc" data-tier="NPC">
+                <div class="tier-label">NPC</div>
+                <div class="tier-content" data-tier="NPC"></div>
+            </div>
+            <div class="tier tier-la" data-tier="拉">
+                <div class="tier-label">拉</div>
+                <div class="tier-content" data-tier="拉"></div>
+            </div>
+        </div>
+
+        <!-- 待排名图片池 -->
+        <div class="image-pool">
+            <h2>🖼️ 待排名 <span class="pool-hint">(拖拽图片到上方等级栏)</span></h2>
+            <div class="pool-content" id="imagePool"></div>
+        </div>
+
+        <!-- 上传区域 -->
+        <div class="upload-section">
+            <h2>📤 上传图片</h2>
+            <div class="upload-area" id="uploadArea">
+                <input type="file" id="fileInput" multiple accept="image/*" hidden>
+                <div class="upload-prompt">
+                    <span class="upload-icon">📁</span>
+                    <p>点击或拖拽图片到此处上传</p>
+                    <p class="upload-hint">支持多张图片同时上传</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons">
+            <button class="btn btn-clear" onclick="clearAll()">�️ 清空所有</button>
+            <button class="btn btn-export" onclick="exportImage()">📷 导出为图片</button>
+            <button class="btn btn-share" onclick="shareRanking()">🔗 分享排名</button>
+        </div>
+
+        <!-- 分享弹窗 -->
+        <div class="share-modal" id="shareModal">
+            <div class="share-modal-content">
+                <button class="share-modal-close" onclick="closeShareModal()">×</button>
+                <h3>� 分享排名</h3>
+                <p class="share-hint">复制以下链接分享给好友：</p>
+                <div class="share-link-container">
+                    <input type="text" id="shareLink" readonly>
+                    <button class="btn btn-copy" onclick="copyShareLink()">复制</button>
+                </div>
+                <p class="share-note">链接包含当前排名数据，好友打开即可查看</p>
+            </div>
+        </div>
+
+        <!-- 图片预览弹窗 -->
+        <div class="preview-modal" id="previewModal">
+            <div class="preview-modal-content">
+                <button class="preview-modal-close" onclick="closePreviewModal()">×</button>
+                <img id="previewImage" src="" alt="预览图片">
+            </div>
+        </div>
+    </div>
+
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
