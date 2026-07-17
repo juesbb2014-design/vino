@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover" />
+  <title>小冰大行动</title>
+  <link rel="stylesheet" href="css/style.css?v=r30" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="logo">小冰<span>大行动</span></div>
+      <div class="hud">
+        <div class="hud-item"><span class="label">关卡</span><span id="hud-level">1</span></div>
+        <div class="hud-item"><span class="label">生命</span><span id="hud-hp">20</span></div>
+        <div class="hud-item"><span class="label">$</span><span id="hud-money">650</span></div>
+        <div class="hud-item"><span class="label">波次</span><span id="hud-wave">0/0</span></div>
+      </div>
+      <div class="controls">
+        <button id="btn-pause">暂停 (ESC)</button>
+        <button id="btn-speed">速度 1x</button>
+        <button id="btn-mute" title="静音">🔊</button>
+        <button id="btn-restart">重开</button>
+        <button id="btn-editor" style="display:none">关卡编辑</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <aside class="sidebar left">
+        <h3>选关</h3>
+        <div id="level-list" class="level-list"></div>
+      </aside>
+
+      <section class="canvas-wrap">
+        <div class="canvas-scroll">
+          <canvas id="game" width="960" height="600"></canvas>
+        </div>
+        <div id="overlay" class="overlay hidden"></div>
+        <div id="editor-panel" class="editor-panel hidden">
+          <div class="ep-tabs">
+            <button class="ep-tab active" data-tab="path">路径</button>
+            <button class="ep-tab" data-tab="spot">塔位</button>
+          </div>
+          <div class="ep-hint" id="ep-hint-path">
+            <b>路径编辑</b><br>
+            • 拖动黄点移动节点<br>
+            • 点蓝点 = 在该段插入新节点<br>
+            • 右键节点 = 删除<br>
+            • Shift+点空白 = 末尾追加<br>
+            • Alt+点空白 = 起点前插入
+          </div>
+          <div class="ep-hint hidden" id="ep-hint-spot">
+            <b>塔位编辑</b><br>
+            • 拖动青点移动放置点<br>
+            • 点空白 = 在该处新增塔位<br>
+            • 右键塔位 = 删除
+          </div>
+          <div class="ep-row">
+            <button id="ep-fit">适应窗口</button>
+            <button id="ep-100">原始尺寸</button>
+            <button id="ep-save">保存(本地)</button>
+            <button id="ep-copy">复制JSON</button>
+            <button id="ep-reset">重置</button>
+          </div>
+          <textarea id="ep-json" spellcheck="false"></textarea>
+          <div class="ep-hint">保存到本地刷新仍在; 永久化把 JSON 贴回 data/levels.js 对应字段 (path 或 spots)</div>
+        </div>
+      </section>
+
+      <aside class="sidebar right">
+        <h3>干员</h3>
+        <div class="shop-wrap">
+          <div id="tower-shop" class="shop"></div>
+          <div class="shop-fade" aria-hidden="true">›</div>
+        </div>
+        <h3>道具</h3>
+        <div id="relic-panel" class="relic-panel"></div>
+        <h3>干员小冰</h3>
+        <div id="hero-panel" class="hero-panel"></div>
+        <h3>选中</h3>
+        <div id="tower-info" class="info">点地图上角色查看</div>
+      </aside>
+    </main>
+
+    <!-- 开始游戏遮罩 -->
+    <div id="start-overlay" class="start-overlay">
+      <div class="start-box">
+        <div class="start-title-row">
+          <span class="start-logo">小冰</span><span class="start-title">大行动</span>
+        </div>
+        <div class="start-nick">
+          <label for="start-nick-input">玩家昵称</label>
+          <input id="start-nick-input" maxlength="16" placeholder="输入昵称" />
+        </div>
+        <div id="start-nick-error" class="start-nick-error"></div>
+        <button id="btn-begin" class="btn-begin">开始游戏</button>
+        <button id="btn-leaderboard-start" class="btn-begin btn-begin-outline">积分排名</button>
+      </div>
+    </div>
+
+    <!-- 积分排行榜 -->
+    <div id="leaderboard-overlay" class="lb-overlay hidden">
+      <div class="lb-box">
+        <div class="lb-title">积分排名</div>
+        <div id="lb-list" class="lb-list">加载中...</div>
+        <div class="lb-actions">
+          <button id="lb-refresh" class="btn-secondary">刷新</button>
+          <button id="lb-close" class="btn-secondary">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 三选一选择面板 (升级/宝箱) -->
+    <div id="choice-overlay" class="choice-overlay hidden">
+      <div class="choice-box">
+        <div class="choice-title" id="choice-title">选择强化</div>
+        <div class="choice-sub" id="choice-sub"></div>
+        <div class="choice-list" id="choice-list"></div>
+      </div>
+    </div>
+
+
+    <div class="mobile-controls" id="mobile-controls"></div>
+  </div>
+
+  <audio id="bgm" src="assets/audio/bgm.mp3" loop preload="auto"></audio>
+
+  <script src="data/levels.js?v=r30"></script>
+  <script src="data/units.js?v=r30"></script>
+  <script src="data/roguelike.js?v=r30"></script>
+  <script src="js/sfx.js?v=r30"></script>
+  <script src="js/map.js?v=r30"></script>
+  <script src="js/wave.js?v=r30"></script>
+  <script src="js/main.js?v=r30"></script>
+</body>
+</html>
