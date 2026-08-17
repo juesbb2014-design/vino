@@ -127,7 +127,7 @@ function startNewGame() {
       <div class="overlay-card">
         <h2>本局地图</h2>
         <div class="big-map ${map.bonus.T > 0 ? 't-map' : map.bonus.CT > 0 ? 'ct-map' : 'even-map'}">${map.name}</div>
-        <p>抛硬币：<b>电脑赢了</b>，电脑选择 <b>${match.state.factions.A === 'T' ? 'T 进攻方' : 'CT 防守方'}</b>（你为 ${match.state.factions.A === 'T' ? 'T 进攻方' : 'CT 防守方'}）</p>
+        <p>抛硬币：<b>电脑赢了</b>，电脑选择 <b>${match.state.factions.A === 'T' ? 'CT 防守方' : 'T 进攻方'}</b>（你为 ${match.state.factions.A === 'T' ? 'T 进攻方' : 'CT 防守方'}）</p>
         <button class="btn btn-primary">开始回合</button>
       </div>`);
     overlayEl.querySelector('.btn').addEventListener('click', () => {
