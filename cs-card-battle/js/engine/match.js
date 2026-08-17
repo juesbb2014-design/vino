@@ -11,12 +11,13 @@ import {
   HALF_RESET_MONEY, OT_RESET_MONEY, REGIONS,
 } from '../config/constants.js';
 import { resolveRound } from './round.js';
+import { duel } from './duel.js';
 import { applyRoundIncome, resetEconomy, prepareRoundFighters, sideMoney } from './economy.js';
 
 const otherOf = (pk) => (pk === 'A' ? 'B' : 'A');
 const otherSide = (s) => (s === 'T' ? 'CT' : 'T');
 
-export function createMatch({ seed, mapId, human = true, ai = null }) {
+export function createMatch({ seed, mapId, human = true, ai = null, duelFn = null }) {
   const rng = createRng(seed);
   const HUMAN_KEY = 'A';
 
@@ -334,7 +335,8 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
 
   // ── 对枪与结算 ────────────────────────────────────────────────
   function resolveNow() {
-    const result = resolveRound(state.round, { mapId }, rng);
+    // duelFn 注入仅用于确定性剧本测试（GDD §14.3 L1）；默认走真实 duel
+    const result = resolveRound(state.round, { mapId }, rng, duelFn || duel);
     state.round.result = result;
     state.pendingIncome = result;
     for (const ev of result.events) {
@@ -488,7 +490,7 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
 // 无头模式：AI vs AI 全程跑完（M0-tasks A6 / A7 / A8 共用）
 export function playMatch(seed, mapId, aiA, aiB, opts = {}) {
   const human = opts.human ?? false;
-  const m = createMatch({ seed, mapId, human, ai: null });
+  const m = createMatch({ seed, mapId, human, ai: null, duelFn: opts.duelFn || null });
   const providers = { A: aiA, B: aiB };
   m.start();
   if (m.state.phase === 'SIDE_CHOICE') {

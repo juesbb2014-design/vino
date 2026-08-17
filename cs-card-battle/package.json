@@ -8,7 +8,8 @@
     "test": "node tests/l0.test.js",
     "selfplay": "node tests/selfplay.js",
     "replay": "node tests/replay.js",
-    "validate": "node js/config/validate.js",
-    "scenarios": "node tests/scenarios.js"
+    "integration": "node tests/integration.js",
+    "scenarios": "node tests/scenarios.js",
+    "validate": "node js/config/validate.js"
   }
 }
