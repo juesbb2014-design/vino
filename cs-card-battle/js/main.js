@@ -14,6 +14,7 @@ import { renderSetup } from './ui/setup.js';
 import { renderReveal } from './ui/reveal.js';
 import { renderDuelAnims } from './ui/duelanims.js';
 import { renderSettle } from './ui/settle.js';
+import { createGuide } from './ui/guide.js';
 
 const $ = (sel) => document.querySelector(sel);
 const screenMenu = $('#screen-menu');
@@ -146,10 +147,22 @@ function beginRound() {
     if (match.state.phase === 'SETUP') {
       startSetupTimer();
       setupStub();
+      maybeStartGuide();
       return;
     }
   }
   onRoundResolved();
+}
+
+// 首局首回合 3 步引导（本会话内存记忆；刷新后重来）
+function maybeStartGuide() {
+  if (guideDone || match.state.roundNo !== 1) return;
+  guide = createGuide({
+    onDone: () => {
+      guideDone = true;
+      guide = null;
+    },
+  });
 }
 
 function startSetupTimer() {
@@ -187,6 +200,7 @@ function humanConfirm() {
 
 function onRoundResolved() {
   stopTimer();
+  if (guide) { guide.dismiss(); guide = null; guideDone = true; }
   renderHUDNow();
   revealStub();
   setTimeout(() => gunfightStub(), 1500); // REVEAL 1.5s
