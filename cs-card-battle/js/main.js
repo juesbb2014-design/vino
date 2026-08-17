@@ -8,6 +8,7 @@ import { createAI } from './ai.js';
 import { MAPS, MAP_IDS } from './config/maps.js';
 import { createRng } from './engine/rng.js';
 import { sideMoney } from './engine/economy.js';
+import { renderHUD, renderHistoryPanel } from './ui/hud.js';
 
 const $ = (sel) => document.querySelector(sel);
 const screenMenu = $('#screen-menu');
@@ -50,17 +51,13 @@ function hideOverlay() {
 
 function humanFaction() { return match.factionOf('A'); }
 
-// ══ 演示桩（B2-B7 替换）════════════════════════════════════
-function hudStub(state) {
-  const hf = humanFaction();
-  const ef = hf === 'T' ? 'CT' : 'T';
-  const halfLabel = state.half === 'FIRST' ? '上半场' : state.half === 'SECOND' ? '下半场' : '加时';
-  const left = timerEndAt ? Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000)) : 0;
-  $('#hud').innerHTML = `
-    <div class="hud-score"><span class="sct">CT ${state.score.CT}</span><span class="sep">:</span><span class="st">${state.score.T} T</span></div>
-    <div class="hud-mid"><b>${halfLabel}</b> R${state.roundInHalf}/6 · ${MAPS[state.mapId].name} · 回合${state.roundNo}</div>
-    <div class="hud-money"><span class="mine">我方 $${sideMoney(state.sides[hf])}</span><span class="theirs">敌方 $${sideMoney(state.sides[ef])}</span></div>
-    <div class="hud-timer">${state.phase === 'SETUP' ? left + 's' : ''}</div>`;
+// ══ 演示桩（B3-B7 替换）════════════════════════════════════
+function renderHUDNow() {
+  renderHUD(match.state, {
+    humanFaction: humanFaction(),
+    timerLeft: timerEndAt ? Math.max(0, timerEndAt - Date.now()) : null,
+    openHistory: renderHistoryPanel,
+  });
 }
 
 function setupStub() {
@@ -135,18 +132,18 @@ function startNewGame() {
       beginRound();
     });
   }
-  hudStub(match.state);
+  renderHUDNow();
 }
 
 function beginRound() {
   if (match.state.phase === 'MATCH_END') return;
   match.startRound();
-  hudStub(match.state);
+  renderHUDNow();
   if (match.state.phase === 'SETUP') {
     match.submitAISetup('B');
     if (match.state.phase === 'SETUP') {
       timerEndAt = Date.now() + 20000;
-      timerHandle = setInterval(() => hudStub(match.state), 500);
+      timerHandle = setInterval(() => renderHUDNow(), 250);
       setupStub();
       return;
     }
@@ -156,7 +153,7 @@ function beginRound() {
 
 function onRoundResolved() {
   if (timerHandle) { clearInterval(timerHandle); timerHandle = null; timerEndAt = 0; }
-  hudStub(match.state);
+  renderHUDNow();
   revealStub();
   setTimeout(() => gunfightStub(), 800);
 }
@@ -168,7 +165,7 @@ function onGunfightDone() {
 function onSettleContinue() {
   const before = match.state.half;
   match.continueFlow();
-  hudStub(match.state);
+  renderHUDNow();
 
   if (match.state.phase === 'MATCH_END') {
     const r = match.state.result;
