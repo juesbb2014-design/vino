@@ -135,10 +135,14 @@ body {
 .card-back {
   background: repeating-linear-gradient(45deg, #2b3a5c, #2b3a5c 8px, #232c40 8px, #232c40 16px);
 }
-.card.backed .face { display: none; }
-.card.backed::after { content: "?"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; color: var(--dim); font-weight: 900; }
-.card.flipping { animation: flip .5s ease; }
-@keyframes flip { from { transform: rotateY(90deg); } }
+.card.backed > * { visibility: hidden; }
+.card.backed::after {
+  content: "?"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 26px; color: var(--dim); font-weight: 900; border-radius: 10px;
+  background: repeating-linear-gradient(45deg, #2b3a5c, #2b3a5c 8px, #232c40 8px, #232c40 16px);
+}
+.card.reveal-flip { animation: flipin .5s ease; }
+@keyframes flipin { from { transform: rotateY(90deg); } }
 
 /* ── 暗阶段（setup）──────────────────────── */
 .setup-wrap { display: flex; flex-direction: column; gap: 10px; }

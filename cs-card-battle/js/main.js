@@ -11,6 +11,7 @@ import { sideMoney } from './engine/economy.js';
 import { SETUP_TIME_LIMIT_MS } from './config/constants.js';
 import { renderHUD, renderHistoryPanel } from './ui/hud.js';
 import { renderSetup } from './ui/setup.js';
+import { renderReveal } from './ui/reveal.js';
 
 const $ = (sel) => document.querySelector(sel);
 const screenMenu = $('#screen-menu');
@@ -76,8 +77,7 @@ function setupStub() {
 }
 
 function revealStub() {
-  const res = match.state.round.result;
-  stageEl.innerHTML = `<div class="overlay-card" style="margin:20px auto"><h2>回合 ${match.state.round.no} 揭晓</h2><p>${res.winType} · ${res.winnerSide} 胜</p></div>`;
+  renderReveal(match);
 }
 
 function gunfightStub() {
@@ -194,7 +194,7 @@ function onRoundResolved() {
   stopTimer();
   renderHUDNow();
   revealStub();
-  setTimeout(() => gunfightStub(), 800);
+  setTimeout(() => gunfightStub(), 1500); // REVEAL 1.5s
 }
 
 function onGunfightDone() {
