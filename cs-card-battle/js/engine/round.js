@@ -68,7 +68,7 @@ function finishRound(round, r) {
   for (const side of ['T', 'CT']) {
     for (const f of round.sides[side].fighters) kills[side] += f.kills;
   }
-  round.result = { ...r, kills };
+  round.result = { attackerSide: round.attackerSide, ...r, kills };
   return round.result;
 }
 
