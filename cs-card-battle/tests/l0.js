@@ -3,6 +3,7 @@
 import { duelProb, oddsOf } from '../js/engine/duel.js';
 import { resolveRegion, resolveRound } from '../js/engine/round.js';
 import { createRng } from '../js/engine/rng.js';
+import { lossBonus, applyRoundIncome } from '../js/engine/economy.js';
 
 export function runL0() {
   const results = [];
@@ -199,6 +200,35 @@ export function runL0() {
     const winTypes = [s1, s2, s3, s3b, s4].map((x) => x.winType);
     eq(new Set(winTypes).size, 4, '四分支类型互异（ELIM_DEFENDERS/BOMB_LOST/EXPLOSION/DEFUSE）');
     eq(new Set([s1, s2, s3, s3b, s4].map((x) => x.winnerSide)).size, 2, '胜者归属无矛盾');
+  });
+
+  // L0-9 连败奖金封顶 $3400；余额上限 $16000
+  t('L0-9 连败封顶3400/上限16000', () => {
+    const sides = { T: { money: 0, lossStreak: 0 }, CT: { money: 0, lossStreak: 0 } };
+    const expected = [1400, 1900, 2400, 2900, 3400, 3400];
+    for (let i = 0; i < 6; i++) {
+      const result = { attackerSide: 'T', winnerSide: 'T', winType: 'ELIM_DEFENDERS', plantHappened: false, kills: { T: 0, CT: 0 } };
+      const { income } = applyRoundIncome(sides, result);
+      eq(income.CT, expected[i], `连败第${i + 1}场奖金`);
+    }
+    sides.T.money = 16000;
+    const result = { attackerSide: 'T', winnerSide: 'T', winType: 'EXPLOSION', plantHappened: true, kills: { T: 5, CT: 2 } };
+    applyRoundIncome(sides, result);
+    eq(sides.T.money, 16000, '$16000 封顶');
+    eq(sides.T.lossStreak, 0, '胜方连败清零');
+    eq(sides.CT.lossStreak, 7, '败方连败累计');
+  });
+
+  // A5 附加验收：20 回合流水（连败 5 场后奖金恒 $3400、余额恒 ≤$16000）
+  t('A5-附加 20回合流水', () => {
+    const sides = { T: { money: 800, lossStreak: 0 }, CT: { money: 800, lossStreak: 0 } };
+    for (let i = 0; i < 20; i++) {
+      const result = { attackerSide: 'T', winnerSide: 'T', winType: 'EXPLOSION', plantHappened: true, kills: { T: 3, CT: 1 } };
+      const { income } = applyRoundIncome(sides, result);
+      if (i >= 4) eq(income.CT - result.kills.CT * 300, 3400, `第${i + 1}回合败者奖金封顶`);
+      if (sides.T.money > 16000 || sides.CT.money > 16000) throw new Error(`第${i + 1}回合余额超上限`);
+      if (sides.CT.money < 0) throw new Error('余额为负');
+    }
   });
 
   // A4 附加验收：1v3 大神翻盘率（GDD §6.2 示例；M0-tasks A4）
