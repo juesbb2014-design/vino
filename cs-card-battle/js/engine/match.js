@@ -242,10 +242,10 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
 
   function validatePlanter(playerKey) {
     const faction = factionOf(playerKey);
-    if (state.round.attackerSide !== faction) return; // 防守方无需带包人
     const fighters = state.players[playerKey].fighters;
     const assigned = fighters.filter((f) => f.region);
     if (assigned.length !== fighters.length) throw new Error('必须将全部 5 名选手分配到 A/B 区');
+    if (state.round.attackerSide !== faction) return; // 防守方无需带包人
     const planter = fighters.find((f) => f.planter);
     if (!planter || !planter.region) throw new Error('进攻方必须指定已布阵的带包人');
   }
