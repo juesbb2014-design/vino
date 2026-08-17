@@ -11,7 +11,7 @@ import {
   HALF_RESET_MONEY, OT_RESET_MONEY, REGIONS,
 } from '../config/constants.js';
 import { resolveRound } from './round.js';
-import { applyRoundIncome, resetEconomy, prepareRoundFighters } from './economy.js';
+import { applyRoundIncome, resetEconomy, prepareRoundFighters, sideMoney } from './economy.js';
 
 const otherOf = (pk) => (pk === 'A' ? 'B' : 'A');
 const otherSide = (s) => (s === 'T' ? 'CT' : 'T');
@@ -37,7 +37,8 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
     roundInHalf: 0,
     roundNo: 0,
     score: { T: 0, CT: 0 },
-    sides: { T: { money: HALF_RESET_MONEY, lossStreak: 0 }, CT: { money: HALF_RESET_MONEY, lossStreak: 0 } },
+    // 每名选手独立钱包（GDD §7.1「每人每回合」）；连败计数按阵营
+    sides: { T: { lossStreak: 0, fighters: null }, CT: { lossStreak: 0, fighters: null } },
     history: [],
     round: null,
     prevRound: null,
@@ -45,17 +46,6 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
     events: [],
     result: null,
   };
-
-  const rngCtx = { state, rng, mapId };
-
-  function makeFighters() {
-    return DEFAULT_CARDS.map((c, idx) => ({
-      idx, cardId: c.id, name: c.name, rating: c.rating,
-      side: null, weapon: null, utils: [], region: null, order: null, planter: false,
-      alive: true, chain: 0, kills: 0, deaths: 0, planted: false,
-      buys: { weapon: null, utils: [] },
-    }));
-  }
 
   function log(ev) {
     const stamped = { roundNo: state.roundNo, ...ev };
@@ -82,7 +72,9 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
   function applyFactions(choice, chooser) {
     state.factions = { [choice]: chooser, [otherSide(choice)]: otherOf(chooser) };
     for (const side of ['T', 'CT']) {
-      for (const f of state.players[state.factions[side]].fighters) f.side = side;
+      const fighters = state.players[state.factions[side]].fighters;
+      state.sides[side].fighters = fighters;
+      for (const f of fighters) f.side = side;
     }
   }
 
@@ -93,6 +85,16 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
       side: factionOf(playerKey),
       opponentKey: otherOf(playerKey),
     };
+  }
+
+  function makeFighters() {
+    return DEFAULT_CARDS.map((c, idx) => ({
+      idx, cardId: c.id, name: c.name, rating: c.rating,
+      side: null, money: HALF_RESET_MONEY,
+      weapon: null, utils: [], region: null, order: null, planter: false,
+      alive: true, chain: 0, kills: 0, deaths: 0, planted: false,
+      buys: { weapon: null, utils: [] },
+    }));
   }
 
   // ── 开赛：抛硬币 ──────────────────────────────────────────────
@@ -149,11 +151,11 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
 
     // 收入结算（新半场/新循环首回合跳过：已按规则重置）
     if (state.roundInHalf > 1 && state.pendingIncome) {
-      const { income, flow } = applyRoundIncome(state.sides, state.pendingIncome);
+      const { flow } = applyRoundIncome(state.sides, state.pendingIncome);
       log({
         type: 'INCOME',
-        income, flow,
-        moneyAfter: { T: state.sides.T.money, CT: state.sides.CT.money },
+        flow,
+        moneyAfter: { T: sideMoney(state.sides.T), CT: sideMoney(state.sides.CT) },
         lossStreakAfter: { T: state.sides.T.lossStreak, CT: state.sides.CT.lossStreak },
       });
       state.pendingIncome = null;
@@ -173,10 +175,10 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
       half: state.half,
       roundInHalf: state.roundInHalf,
       attackerSide: 'T',
-      money: { T: state.sides.T.money, CT: state.sides.CT.money },
+      money: { T: sideMoney(state.sides.T), CT: sideMoney(state.sides.CT) },
       sides: {
-        T: { playerKey: state.factions.T, fighters: state.players[state.factions.T].fighters, submitted: false },
-        CT: { playerKey: state.factions.CT, fighters: state.players[state.factions.CT].fighters, submitted: false },
+        T: { playerKey: state.factions.T, fighters: state.sides.T.fighters, submitted: false },
+        CT: { playerKey: state.factions.CT, fighters: state.sides.CT.fighters, submitted: false },
       },
       setups: { A: null, B: null },
       result: null,
@@ -189,18 +191,19 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
       half: round.half,
       roundInHalf: round.roundInHalf,
       attackerSide: round.attackerSide,
-      money: { T: state.sides.T.money, CT: state.sides.CT.money },
+      money: { T: round.money.T, CT: round.money.CT },
       lossStreak: { T: state.sides.T.lossStreak, CT: state.sides.CT.lossStreak },
       factions: { ...state.factions },
     });
   }
 
   // ── 暗阶段：购买与布阵 ────────────────────────────────────────
-  function currentMoney(playerKey) {
-    return state.sides[factionOf(playerKey)].money;
+  function assertSetupPhase(playerKey) {
+    if (state.phase !== 'SETUP') throw new Error('当前不在暗阶段');
+    if (state.round.sides[factionOf(playerKey)].submitted) throw new Error('该侧已确认布阵');
   }
 
-  // 玩家侧实时购买（UI 调用）：1 武器 + ≤2 道具；扣款即时生效
+  // 玩家侧实时购买（UI 调用）：1 武器 + ≤2 道具；扣款即时生效（该选手钱包）
   function applyPurchase(playerKey, cardIdx, purchase = {}) {
     assertSetupPhase(playerKey);
     const fighter = state.players[playerKey].fighters[cardIdx];
@@ -211,8 +214,8 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
       if (fighter.buys.weapon) throw new Error('本回合已购买武器（每人限 1 把）');
       if (!WEAPONS[purchase.weapon]) throw new Error(`未知武器 ${purchase.weapon}`);
       if (!weaponUsableBy(purchase.weapon, faction)) throw new Error('该武器不在本阵营可用');
-      if (currentMoney(playerKey) < WEAPONS[purchase.weapon].price) throw new Error('余额不足');
-      state.sides[faction].money -= WEAPONS[purchase.weapon].price;
+      if (fighter.money < WEAPONS[purchase.weapon].price) throw new Error('余额不足');
+      fighter.money -= WEAPONS[purchase.weapon].price;
       fighter.weapon = purchase.weapon;
       fighter.buys.weapon = purchase.weapon;
     }
@@ -220,8 +223,8 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
     for (const uid of purchase.utils || []) {
       if (!UTILITIES[uid]) throw new Error(`未知道具 ${uid}`);
       if (fighter.utils.length >= 2) throw new Error('道具上限 2 件');
-      if (currentMoney(playerKey) < UTILITIES[uid].price) throw new Error('余额不足');
-      state.sides[faction].money -= UTILITIES[uid].price;
+      if (fighter.money < UTILITIES[uid].price) throw new Error('余额不足');
+      fighter.money -= UTILITIES[uid].price;
       fighter.utils.push(uid);
       fighter.buys.utils.push(uid);
     }
@@ -255,11 +258,6 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
     if (!planter || !planter.region) throw new Error('进攻方必须指定已布阵的带包人');
   }
 
-  function assertSetupPhase(playerKey) {
-    if (state.phase !== 'SETUP') throw new Error('当前不在暗阶段');
-    if (state.round.sides[factionOf(playerKey)].submitted) throw new Error('该侧已确认布阵');
-  }
-
   // 提交布阵：AI 一次提交（含购买）；玩家侧购买已实时扣款，仅提交布局
   function submitSetup(playerKey, setup = {}) {
     assertSetupPhase(playerKey);
@@ -289,7 +287,7 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
       layout: state.round.sides[factionOf(playerKey)].fighters.map((f) => ({
         idx: f.idx, region: f.region, order: f.order, planter: f.planter, weapon: f.weapon, utils: [...f.utils],
       })),
-      moneyAfter: state.sides[factionOf(playerKey)].money,
+      moneyAfter: sideMoney(state.sides[factionOf(playerKey)]),
     });
     if (state.round.sides.T.submitted && state.round.sides.CT.submitted) {
       resolveNow();
@@ -298,8 +296,7 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
 
   // AI 侧提交（简单档由 ai.js 决定，核心只负责调用）
   function submitAISetup(playerKey) {
-    const provider = state.ai;
-    const setup = provider.decideSetup(providerCtx(playerKey));
+    const setup = state.ai.decideSetup(providerCtx(playerKey));
     submitSetup(playerKey, setup);
   }
 
@@ -359,7 +356,12 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
       for (const f of state.round.sides[side].fighters) if (f.region) acc[f.region] += 1;
       return acc;
     };
-    state.history.push({ roundNo: state.round.no, T: counts('T'), CT: counts('CT') });
+    state.history.push({
+      roundNo: state.round.no,
+      T: counts('T'), CT: counts('CT'),
+      TPlayer: state.round.sides.T.playerKey,
+      CTPlayer: state.round.sides.CT.playerKey,
+    });
   }
 
   function endMatch() {
@@ -383,7 +385,9 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
     state.factions.T = state.factions.CT;
     state.factions.CT = tmp;
     for (const side of ['T', 'CT']) {
-      for (const f of state.players[state.factions[side]].fighters) f.side = side;
+      const fighters = state.players[state.factions[side]].fighters;
+      state.sides[side].fighters = fighters;
+      for (const f of fighters) f.side = side;
     }
     log({ type: 'HALF_SWITCH', half: state.half, factions: { ...state.factions } });
   }
@@ -405,7 +409,7 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
         state.roundInHalf = 0;
         swapFactions();
         resetEconomy(state.sides, HALF_RESET_MONEY);
-        log({ type: 'HALF_RESET', money: { T: state.sides.T.money, CT: state.sides.CT.money } });
+        log({ type: 'HALF_RESET', money: { T: sideMoney(state.sides.T), CT: sideMoney(state.sides.CT) } });
         startRound();
         return;
       }
@@ -449,7 +453,7 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
     state.otLoop = loop;
     state.otScore = { T: 0, CT: 0 };
     resetEconomy(state.sides, OT_RESET_MONEY);
-    log({ type: 'OVERTIME_START', loop, money: { T: state.sides.T.money, CT: state.sides.CT.money } });
+    log({ type: 'OVERTIME_START', loop, money: { T: sideMoney(state.sides.T), CT: sideMoney(state.sides.CT) } });
     const chooser = loop % 2 === 1 ? otherOf(state.startChooser) : state.startChooser;
     if (human && chooser === HUMAN_KEY) {
       state.pendingChoice = { chooser, context: 'OT' };
@@ -483,9 +487,7 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
 // 无头模式：AI vs AI 全程跑完（M0-tasks A6 / A7 / A8 共用）
 export function playMatch(seed, mapId, aiA, aiB, opts = {}) {
   const human = opts.human ?? false;
-  const ai = null;
-  const m = createMatch({ seed, mapId, human, ai });
-  // 无头模式下两个玩家都走 AI 决策；用同一 ai 对象框架，按 playerKey 分发
+  const m = createMatch({ seed, mapId, human, ai: null });
   const providers = { A: aiA, B: aiB };
   m.start();
   if (m.state.phase === 'SIDE_CHOICE') {

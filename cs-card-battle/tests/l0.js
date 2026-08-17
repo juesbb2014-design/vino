@@ -204,30 +204,43 @@ export function runL0() {
 
   // L0-9 连败奖金封顶 $3400；余额上限 $16000
   t('L0-9 连败封顶3400/上限16000', () => {
-    const sides = { T: { money: 0, lossStreak: 0 }, CT: { money: 0, lossStreak: 0 } };
-    const expected = [1400, 1900, 2400, 2900, 3400, 3400];
+    const mkSides = () => ({
+      T: { lossStreak: 0, fighters: [0, 1, 2, 3, 4].map((i) => ({ idx: i, cardId: `t${i}`, side: 'T', money: 0, kills: 0 })) },
+      CT: { lossStreak: 0, fighters: [0, 1, 2, 3, 4].map((i) => ({ idx: i, cardId: `c${i}`, side: 'CT', money: 0, kills: 0 })) },
+    });
+    const sides = mkSides();
+    const cum = [1400, 3300, 5700, 8600, 12000, 15400]; // 累计败者奖金
     for (let i = 0; i < 6; i++) {
       const result = { attackerSide: 'T', winnerSide: 'T', winType: 'ELIM_DEFENDERS', plantHappened: false, kills: { T: 0, CT: 0 } };
-      const { income } = applyRoundIncome(sides, result);
-      eq(income.CT, expected[i], `连败第${i + 1}场奖金`);
+      applyRoundIncome(sides, result);
+      eq(sides.CT.fighters[0].money, cum[i], `连败第${i + 1}场累计奖金（奖金 ${i === 0 ? 1400 : i === 1 ? 1900 : i === 2 ? 2400 : i === 3 ? 2900 : 3400}）`);
     }
-    sides.T.money = 16000;
-    const result = { attackerSide: 'T', winnerSide: 'T', winType: 'EXPLOSION', plantHappened: true, kills: { T: 5, CT: 2 } };
+    // 余额上限：大量收入后 money ≤ 16000
+    for (const f of sides.T.fighters) { f.money = 16000; f.kills = 5; }
+    const result = { attackerSide: 'T', winnerSide: 'T', winType: 'EXPLOSION', plantHappened: true, kills: { T: 25, CT: 10 } };
     applyRoundIncome(sides, result);
-    eq(sides.T.money, 16000, '$16000 封顶');
+    eq(sides.T.fighters[0].money, 16000, '$16000 封顶');
     eq(sides.T.lossStreak, 0, '胜方连败清零');
     eq(sides.CT.lossStreak, 7, '败方连败累计');
   });
 
   // A5 附加验收：20 回合流水（连败 5 场后奖金恒 $3400、余额恒 ≤$16000）
   t('A5-附加 20回合流水', () => {
-    const sides = { T: { money: 800, lossStreak: 0 }, CT: { money: 800, lossStreak: 0 } };
+    const sides = {
+      T: { lossStreak: 0, fighters: [0, 1, 2, 3, 4].map((i) => ({ idx: i, cardId: `t${i}`, side: 'T', money: 800, kills: 0 })) },
+      CT: { lossStreak: 0, fighters: [0, 1, 2, 3, 4].map((i) => ({ idx: i, cardId: `c${i}`, side: 'CT', money: 800, kills: 0 })) },
+    };
     for (let i = 0; i < 20; i++) {
       const result = { attackerSide: 'T', winnerSide: 'T', winType: 'EXPLOSION', plantHappened: true, kills: { T: 3, CT: 1 } };
-      const { income } = applyRoundIncome(sides, result);
-      if (i >= 4) eq(income.CT - result.kills.CT * 300, 3400, `第${i + 1}回合败者奖金封顶`);
-      if (sides.T.money > 16000 || sides.CT.money > 16000) throw new Error(`第${i + 1}回合余额超上限`);
-      if (sides.CT.money < 0) throw new Error('余额为负');
+      const before = sides.CT.fighters[0].money;
+      applyRoundIncome(sides, result);
+      if (i >= 4) eq(sides.CT.fighters[0].money, Math.min(before + 3400, 16000), `第${i + 1}回合败者奖金封顶（含 $16000 上限）`);
+      for (const f of [...sides.T.fighters, ...sides.CT.fighters]) {
+        if (f.money > 16000) throw new Error(`第${i + 1}回合余额超上限`);
+        if (f.money < 0) throw new Error('余额为负');
+      }
+      // 每回合重置击杀（模拟新回合）
+      for (const f of [...sides.T.fighters, ...sides.CT.fighters]) f.kills = 0;
     }
   });
 
