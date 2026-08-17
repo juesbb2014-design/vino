@@ -1,0 +1,14 @@
+{
+  "name": "cs-card-battle",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "反恐大战 · CS2 主题卡牌对战 H5（M0 可玩原型）",
+  "scripts": {
+    "test": "node tests/l0.test.js",
+    "selfplay": "node tests/selfplay.js",
+    "replay": "node tests/replay.js",
+    "validate": "node js/config/validate.js",
+    "scenarios": "node tests/scenarios.js"
+  }
+}
