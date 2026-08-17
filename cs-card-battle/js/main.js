@@ -12,6 +12,8 @@ import { SETUP_TIME_LIMIT_MS } from './config/constants.js';
 import { renderHUD, renderHistoryPanel } from './ui/hud.js';
 import { renderSetup } from './ui/setup.js';
 import { renderReveal } from './ui/reveal.js';
+import { renderDuelAnims } from './ui/duelanims.js';
+import { renderSettle } from './ui/settle.js';
 
 const $ = (sel) => document.querySelector(sel);
 const screenMenu = $('#screen-menu');
@@ -81,18 +83,11 @@ function revealStub() {
 }
 
 function gunfightStub() {
-  onGunfightDone();
+  renderDuelAnims(match, { onDone: onGunfightDone });
 }
 
 function settleStub() {
-  const res = match.state.round.result;
-  stageEl.innerHTML = `
-    <div class="overlay-card" style="margin:20px auto">
-      <h2>${res.winnerSide === humanFaction() ? '回合胜利' : '回合失败'}</h2>
-      <p>${res.winType} · 击杀 ${res.kills.T}/${res.kills.CT}（T/CT）</p>
-      <button class="btn btn-primary" id="btn-cont">下一回合</button>
-    </div>`;
-  $('#btn-cont').addEventListener('click', onSettleContinue);
+  renderSettle(match, { onContinue: onSettleContinue });
 }
 
 // ══ 回合循环 ══════════════════════════════════════════════
