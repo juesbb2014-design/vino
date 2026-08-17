@@ -115,7 +115,9 @@ body {
   border: 1px solid var(--line); position: relative; cursor: grab;
   display: flex; flex-direction: column; gap: 2px;
   transition: transform .1s ease, border-color .15s ease;
+  touch-action: none;
 }
+.card.planter-target { outline: 2px dashed var(--gold); outline-offset: 2px; }
 .card.t-side { border-color: rgba(255, 106, 77, .55); }
 .card.ct-side { border-color: rgba(77, 124, 255, .55); }
 .card.dead { opacity: .38; filter: grayscale(.8); }

@@ -8,7 +8,9 @@ import { createAI } from './ai.js';
 import { MAPS, MAP_IDS } from './config/maps.js';
 import { createRng } from './engine/rng.js';
 import { sideMoney } from './engine/economy.js';
+import { SETUP_TIME_LIMIT_MS } from './config/constants.js';
 import { renderHUD, renderHistoryPanel } from './ui/hud.js';
+import { renderSetup } from './ui/setup.js';
 
 const $ = (sel) => document.querySelector(sel);
 const screenMenu = $('#screen-menu');
@@ -22,6 +24,7 @@ let ai = null;
 let timerHandle = null;
 let timerEndAt = 0;
 let guideDone = false;
+let guide = null; // B7 引导模块实例
 
 function toast(msg) {
   const t = $('#toast');
@@ -61,11 +64,15 @@ function renderHUDNow() {
 }
 
 function setupStub() {
-  stageEl.innerHTML = `<div class="overlay-card" style="margin:20px auto"><h2>暗阶段</h2><p>UI 模块 B3 开发中 —— 演示模式自动布阵</p></div>`;
-  setTimeout(() => {
-    match.fallbackSetup('A');
-    onRoundResolved();
-  }, 500);
+  renderSetup(match, {
+    onConfirm: humanConfirm,
+    onChange: renderHUDNow,
+    hooks: {
+      onBuy: () => guide && guide.onBuy(),
+      onDrag: () => guide && guide.onDrag(),
+      onConfirm: () => guide && guide.onConfirm(),
+    },
+  });
 }
 
 function revealStub() {
@@ -142,8 +149,7 @@ function beginRound() {
   if (match.state.phase === 'SETUP') {
     match.submitAISetup('B');
     if (match.state.phase === 'SETUP') {
-      timerEndAt = Date.now() + 20000;
-      timerHandle = setInterval(() => renderHUDNow(), 250);
+      startSetupTimer();
       setupStub();
       return;
     }
@@ -151,8 +157,41 @@ function beginRound() {
   onRoundResolved();
 }
 
+function startSetupTimer() {
+  stopTimer();
+  timerEndAt = Date.now() + SETUP_TIME_LIMIT_MS;
+  timerHandle = setInterval(() => {
+    const left = Math.max(0, timerEndAt - Date.now());
+    renderHUDNow();
+    if (left <= 0) {
+      stopTimer();
+      toast('超时：沿用上回合布阵');
+      match.fallbackSetup('A');
+      onRoundResolved();
+    }
+  }, 100);
+}
+
+function stopTimer() {
+  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
+  timerEndAt = 0;
+}
+
+// 玩家确认布阵（setup 模块回调）
+function humanConfirm() {
+  try {
+    match.submitSetup('A');
+  } catch (err) {
+    toast(err.message);
+    setupStub(); // 恢复交互状态
+    return;
+  }
+  stopTimer();
+  onRoundResolved();
+}
+
 function onRoundResolved() {
-  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; timerEndAt = 0; }
+  stopTimer();
   renderHUDNow();
   revealStub();
   setTimeout(() => gunfightStub(), 800);
