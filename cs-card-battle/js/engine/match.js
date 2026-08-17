@@ -60,15 +60,6 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
     return null;
   }
 
-  // 上一回合该玩家的阵营（用于超时沿用布阵）
-  function prevFactionOf(playerKey) {
-    if (!state.prevRound) return null;
-    for (const side of ['T', 'CT']) {
-      if (state.prevRound.sides[side].playerKey === playerKey) return side;
-    }
-    return null;
-  }
-
   function applyFactions(choice, chooser) {
     state.factions = { [choice]: chooser, [otherSide(choice)]: otherOf(chooser) };
     for (const side of ['T', 'CT']) {
@@ -274,10 +265,19 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
       validatePlanter(playerKey);
     }
     state.round.sides[factionOf(playerKey)].submitted = true;
+    // 布局快照：供超时兜底「沿用上回合布阵」（fighter 对象跨回合复用，会被重置，必须快照）
+    const sideFighters = state.round.sides[factionOf(playerKey)].fighters;
+    const layoutSnapshot = { A: [], B: [] };
+    for (const f of sideFighters) {
+      if (f.region) layoutSnapshot[f.region].push(f.idx);
+    }
+    for (const r of REGIONS) layoutSnapshot[r].sort((x, y) => sideFighters[x].order - sideFighters[y].order);
+    const planterSnapshot = sideFighters.find((f) => f.planter)?.idx ?? null;
     state.round.setups[playerKey] = {
       buys: setup.buys ?? null,
       regions: setup.regions ?? null,
       planter: setup.planter ?? null,
+      layout: { regions: layoutSnapshot, planter: planterSnapshot },
     };
     log({
       type: 'SETUP',
@@ -305,17 +305,18 @@ export function createMatch({ seed, mapId, human = true, ai = null }) {
     if (state.phase !== 'SETUP' || state.round.sides[factionOf(playerKey)].submitted) return;
     state.round.timeout = playerKey;
     const fighters = state.players[playerKey].fighters;
-    const prevSide = prevFactionOf(playerKey);
     let layout;
-    if (state.prevRound && prevSide) {
-      const prevFighters = state.prevRound.sides[prevSide].fighters;
-      layout = { regions: { A: [], B: [] }, planter: null };
-      for (const f of prevFighters) {
-        if (!f.region) continue;
-        layout.regions[f.region].push(f.idx);
-        if (f.planter) layout.planter = f.idx;
-      }
-      for (const r of REGIONS) layout.regions[r].sort((x, y) => prevFighters[x].order - prevFighters[y].order);
+    const prevSetup = state.prevRound ? state.prevRound.setups[playerKey] : null;
+    if (prevSetup && prevSetup.layout && prevSetup.layout.regions
+        && (prevSetup.layout.regions.A.length || prevSetup.layout.regions.B.length)) {
+      // 沿用上回合布局快照（选手下标为玩家自有卡牌，与阵营无关）
+      layout = {
+        regions: {
+          A: [...prevSetup.layout.regions.A],
+          B: [...prevSetup.layout.regions.B],
+        },
+        planter: prevSetup.layout.planter,
+      };
       if (layout.planter == null && state.round.attackerSide === factionOf(playerKey)) {
         layout.planter = layout.regions.A.length ? layout.regions.A[0] : layout.regions.B[0];
       }
