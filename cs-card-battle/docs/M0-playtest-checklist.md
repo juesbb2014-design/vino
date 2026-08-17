@@ -1,8 +1,10 @@
 # M0 人类试玩清单（C5 · 待人工执行）
 
 > 依据：M0-scope §6.3 / §6.4 · 需 3–5 人 × 累计 ≥30 局。
-> 运行方式：直接浏览器打开 `index.html`（无需构建、无后端，`file://` 可运行）；
-> 移动端触控与桌面鼠标均支持。测试后把结论写回 `M0-acceptance.md` 或本文件末尾。
+> **启动方式**：在 `cs-card-battle/` 目录执行 `node serve.js`（或 `python -m http.server 8000`），
+> 浏览器打开 http://localhost:8000。⚠ 不要双击 index.html（file:// 下 ES 模块被浏览器 CORS 拦截，会白屏）。
+> 手机试玩：手机与电脑连同一 Wi-Fi，访问 `http://<电脑局域网IP>:8000`。
+> 测试后把结论写回 `M0-acceptance.md` 或本文件末尾。
 
 ## 一、必测指标（§6.3，全部记录）
 
