@@ -5,14 +5,15 @@
 
 ## 运行
 
-- **玩游戏（推荐）**：在本目录执行
+- **玩游戏（最简单）**：双击 `启动试玩.bat` → 自动起服务器并打开浏览器。
+- **或命令行**：在 `cs-card-battle/` 目录内执行
 
   ```
-  node serve.js            # 然后浏览器打开 http://localhost:8000
+  node serve.js            # 自动打开 http://localhost:8000
   ```
 
-  或 `python -m http.server 8000` 后打开 http://localhost:8000。
-  ⚠ 注意：现代浏览器禁止 `file://` 直接加载 ES 模块（CORS 拦截），**双击 index.html 会白屏**，请务必经本地服务器访问（移动端试玩需手机与电脑同网段，访问 `http://<电脑IP>:8000`）。
+  或 `python -m http.server 8000` 后访问 http://localhost:8000（**必须在 `cs-card-battle/` 目录内执行**，否则只会看到仓库的目录列表）。
+  ⚠ 现代浏览器禁止 `file://` 直接加载 ES 模块（CORS 拦截），**双击 index.html 会白屏**，请务必经本地服务器访问（移动端试玩需手机与电脑同网段，访问 `http://<电脑IP>:8000`）。
 
 - **跑测试**（需 Node ≥ 18）：
 
