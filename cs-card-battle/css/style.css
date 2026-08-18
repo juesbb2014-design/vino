@@ -196,17 +196,35 @@ body {
 .reveal-wrap { display: flex; flex-direction: column; gap: 10px; }
 .reveal-side { display: flex; gap: 10px; }
 .reveal-side .zone { min-height: auto; }
-.duel-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 4px; }
+.duel-stage { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 4px; }
 .duel-region { font-size: 12px; color: var(--dim); letter-spacing: 3px; }
-.duel-vs { display: flex; align-items: center; gap: 14px; }
-.duel-vs .card { width: 116px; }
-.duel-pct { font-size: 22px; font-weight: 900; color: var(--gold); min-width: 74px; text-align: center; }
-.duel-pct small { display: block; font-size: 10px; color: var(--dim); font-weight: 400; }
-.duel-result { font-size: 14px; font-weight: 700; min-height: 22px; }
-.duel-result.win { color: var(--green); }
-.duel-result.lose { color: var(--red); }
 .vs-pulse { animation: vspulse .8s ease; }
 @keyframes vspulse { 30% { transform: scale(1.06); box-shadow: 0 0 18px rgba(255, 201, 77, .5); } }
+
+/* ── 对枪对决面板（双方 5 人同屏）────────── */
+.duel-banner { text-align: center; font-size: 12px; min-height: 20px; color: var(--text); margin-bottom: 4px; line-height: 1.5; }
+.duel-banner .db-region { color: var(--dim); letter-spacing: 2px; margin-right: 8px; font-size: 11px; }
+.duel-row { display: flex; gap: 6px; justify-content: center; width: 100%; }
+.duel-row-label { text-align: center; font-size: 10px; color: var(--dim); margin: 2px 0 0; }
+.duel-row-label.st { color: var(--t); font-weight: 700; }
+.duel-row-label.sct { color: var(--ct); font-weight: 700; }
+.mini-card {
+  width: 66px; padding: 5px 2px 4px; border-radius: 8px; text-align: center; position: relative;
+  background: linear-gradient(160deg, #232c40, #191f2e); border: 1px solid var(--line);
+  transition: opacity .3s ease, filter .3s ease, transform .2s ease, border-color .2s ease;
+}
+.mini-card.t-side { border-color: rgba(255, 106, 77, .5); }
+.mini-card.ct-side { border-color: rgba(77, 124, 255, .5); }
+.mini-card .mc-region { position: absolute; top: 3px; left: 4px; font-size: 8px; color: var(--dim); }
+.mini-card .mc-name { font-weight: 700; font-size: 10px; line-height: 1.25; margin-top: 9px; word-break: break-all; }
+.mini-card .mc-gear { color: var(--text); background: rgba(255, 255, 255, .07); border-radius: 4px; padding: 1px 3px; font-size: 9px; display: inline-block; margin-top: 3px; }
+.mini-card .mc-kills { position: absolute; top: -6px; right: -4px; background: var(--green); color: #0d1017; border-radius: 8px; font-size: 9px; padding: 0 5px; font-weight: 700; }
+.mini-card .mc-kills[data-kills="0"] { display: none; }
+.mini-card.dueling { border-color: var(--gold); transform: translateY(-4px) scale(1.07); animation: duelglow .45s ease-in-out infinite alternate; z-index: 2; }
+.mini-card.winner-flash { animation: winflash .6s ease; }
+.mini-card.dead { opacity: .28; filter: grayscale(1); }
+@keyframes duelglow { from { box-shadow: 0 0 4px rgba(255, 201, 77, .4); } to { box-shadow: 0 0 16px rgba(255, 201, 77, .95); } }
+@keyframes winflash { 0% { box-shadow: 0 0 0 2px var(--green); } 100% { box-shadow: 0 0 12px rgba(87, 217, 121, 0); } }
 
 /* ── 结算 ───────────────────────────────── */
 .settle-wrap { display: flex; flex-direction: column; gap: 10px; }
