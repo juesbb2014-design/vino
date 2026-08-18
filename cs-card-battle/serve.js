@@ -36,7 +36,10 @@ const server = createServer(async (req, res) => {
       return;
     }
     const data = await readFile(filePath);
-    res.writeHead(200, { 'Content-Type': MIME[extname(filePath).toLowerCase()] || 'application/octet-stream' });
+    res.writeHead(200, {
+      'Content-Type': MIME[extname(filePath).toLowerCase()] || 'application/octet-stream',
+      'Cache-Control': 'no-store', // 开发期禁用缓存：改代码后刷新即生效
+    });
     res.end(data);
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
