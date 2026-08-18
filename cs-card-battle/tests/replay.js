@@ -21,7 +21,7 @@ for (let i = 1; i <= N; i++) {
       console.log(`✗ seed=${i} ${mapId}：${cmp.diff}`);
     } else {
       ok++;
-      console.log(`✓ seed=${i} ${mapId}：${r1.events.length} 个事件完全一致（${r1.result.score.T}-${r1.result.score.CT}）`);
+      console.log(`✓ seed=${i} ${mapId}：${r1.events.length} 个事件完全一致（${r1.result.score.A}-${r1.result.score.B}）`);
     }
   } catch (e) {
     console.log(`✗ seed=${i} ${mapId}：schema 校验失败 —— ${e.message}`);

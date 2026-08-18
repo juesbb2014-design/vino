@@ -33,7 +33,7 @@ for (let i = 0; i < N; i++) {
   stats.minRounds = Math.min(stats.minRounds, result.rounds);
   stats.maxRounds = Math.max(stats.maxRounds, result.rounds);
   if (result.rounds > 12) stats.otGames += 1;
-  const line = `${result.score.T}-${result.score.CT}`;
+  const line = `${result.score.A}-${result.score.B}`;
   stats.scoreLines[line] = (stats.scoreLines[line] || 0) + 1;
 
   for (const ev of events) {

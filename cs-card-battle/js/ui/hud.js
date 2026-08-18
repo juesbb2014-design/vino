@@ -23,9 +23,9 @@ export function renderHUD(state, opts = {}) {
 
   hud.innerHTML = `
     <div class="hud-score">
-      <span class="sct">CT ${state.score.CT}</span>
+      <span class="sct">CT ${state.factions ? state.score[state.factions.CT] : 0}</span>
       <span class="sep">:</span>
-      <span class="st">${state.score.T} T</span>
+      <span class="st">${state.factions ? state.score[state.factions.T] : 0} T</span>
     </div>
     <div class="hud-mid">
       <b>${halfLabel}</b> R${state.roundInHalf || 1}/${maxRounds} · ${map.name}<br>

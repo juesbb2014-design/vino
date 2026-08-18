@@ -95,6 +95,6 @@ for (let i = 1; i <= N; i++) {
   if (timeoutMode) timeouts++;
   const r = runOne(i, timeoutMode);
   if (r.rounds > 12) otSeen++;
-  if (i % 10 === 0) console.log(`✓ ${i}/${N}（seed=${i} ${r.score.T}-${r.score.CT}，${r.rounds} 回合）`);
+  if (i % 10 === 0) console.log(`✓ ${i}/${N}（seed=${i} ${r.score.A}-${r.score.B}，${r.rounds} 回合）`);
 }
 console.log(`\nC1 集成联调：${N} 局全部完成 ✓（超时兜底路径 ${timeouts} 局，加时 ${otSeen} 局均完赛）`);

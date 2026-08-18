@@ -134,19 +134,23 @@ function startNewGame() {
   renderHUDNow();
 }
 
+// 进入当前回合的暗阶段 UI：AI 秒提交 + 渲染玩家布阵界面 + 首局引导
+// （回合由 match.startRound 开始后调用；continueFlow 内部已自动开始下一回合，勿重复 startRound）
+function enterSetupPhase() {
+  match.submitAISetup('B');
+  if (match.state.phase === 'SETUP') {
+    setupStub();
+    maybeStartGuide();
+  } else {
+    onRoundResolved(); // 防御性兜底
+  }
+}
+
 function beginRound() {
   if (match.state.phase === 'MATCH_END') return;
-  match.startRound();
+  if (match.state.phase !== 'SETUP') match.startRound(); // 仅当回合尚未开始（如选边后）
   renderHUDNow();
-  if (match.state.phase === 'SETUP') {
-    match.submitAISetup('B');
-    if (match.state.phase === 'SETUP') {
-      setupStub();
-      maybeStartGuide();
-      return;
-    }
-  }
-  onRoundResolved();
+  enterSetupPhase();
 }
 
 // 首局首回合 3 步引导（本会话内存记忆；刷新后重来）
@@ -194,7 +198,7 @@ function onSettleContinue() {
     showOverlay(`
       <div class="overlay-card">
         <h2>${r.humanWon ? '🏆 胜利！' : '💀 失败'}</h2>
-        <p>最终比分 <b>${r.score.T} : ${r.score.CT}</b>（${r.rounds} 回合 · ${map.name}）</p>
+        <p>最终比分 <b>你 ${r.score.A} : ${r.score.B} 电脑</b>（${r.rounds} 回合 · ${map.name}）</p>
         <button class="btn btn-primary btn-lg" id="btn-rematch">再来一局</button>
       </div>`);
     $('#btn-rematch').addEventListener('click', () => {

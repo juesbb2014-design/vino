@@ -37,7 +37,8 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
     otScore: null,
     roundInHalf: 0,
     roundNo: 0,
-    score: { T: 0, CT: 0 },
+    // 比分按「队伍」（玩家 A / 电脑 B）累计：换边后比分跟随队伍，不随阵营（GDD §4.1 先 7 分者胜）
+    score: { A: 0, B: 0 },
     // 每名选手独立钱包（GDD §7.1「每人每回合」）；连败计数按阵营
     sides: { T: { lossStreak: 0, fighters: null }, CT: { lossStreak: 0, fighters: null } },
     history: [],
@@ -137,6 +138,11 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
 
   // ── 回合开始：收入结算 ① → 装备存续 → 进入暗阶段 ──────────────
   function startRound() {
+    if (state.phase === 'SETUP') {
+      // continueFlow 内部已自动开始下一回合；调用方（UI）不得重复 startRound，
+      // 否则回合号/roundInHalf 会双倍推进（历史上导致「第 4 回合就换边」的 bug）。
+      throw new Error('回合已开始（startRound 重复调用）');
+    }
     if (state.phase === 'MATCH_END') return;
     state.roundNo += 1;
     state.roundInHalf += 1;
@@ -368,10 +374,10 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
   }
 
   function endMatch() {
-    let winnerFaction;
-    if (state.half === 'OT') winnerFaction = state.otScore.T >= OT_WIN_SCORE ? 'T' : 'CT';
-    else winnerFaction = state.score.T >= WIN_SCORE ? 'T' : 'CT';
-    const winnerPlayer = state.factions[winnerFaction];
+    let winnerPlayer;
+    if (state.half === 'OT') winnerPlayer = state.otScore.A >= OT_WIN_SCORE ? 'A' : 'B';
+    else winnerPlayer = state.score.A >= WIN_SCORE ? 'A' : 'B';
+    const winnerFaction = state.factions[winnerPlayer];
     state.result = {
       winnerFaction,
       winnerPlayer,
@@ -399,14 +405,15 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
   function continueFlow() {
     if (state.phase !== 'RESOLVED') throw new Error(`非法推进：当前 ${state.phase}`);
     const res = state.round.result;
-    state.score[res.winnerSide] += 1;
-    if (state.half === 'OT') state.otScore[res.winnerSide] += 1;
+    const winnerPlayer = state.factions[res.winnerSide];
+    state.score[winnerPlayer] += 1;
+    if (state.half === 'OT') state.otScore[winnerPlayer] += 1;
     recordHistory();
     state.prevRound = state.round;
     state.round = null;
 
     if (state.half === 'FIRST') {
-      if (state.score.T >= WIN_SCORE || state.score.CT >= WIN_SCORE) { endMatch(); return; }
+      if (state.score.A >= WIN_SCORE || state.score.B >= WIN_SCORE) { endMatch(); return; }
       if (state.roundInHalf >= ROUNDS_PER_HALF) {
         state.half = 'SECOND';
         state.roundInHalf = 0;
@@ -421,9 +428,9 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
     }
 
     if (state.half === 'SECOND') {
-      if (state.score.T >= WIN_SCORE || state.score.CT >= WIN_SCORE) { endMatch(); return; }
+      if (state.score.A >= WIN_SCORE || state.score.B >= WIN_SCORE) { endMatch(); return; }
       if (state.roundInHalf >= ROUNDS_PER_HALF) {
-        if (state.score.T === 6 && state.score.CT === 6) {
+        if (state.score.A === 6 && state.score.B === 6) {
           state.half = 'OT';
           state.roundInHalf = 0;
           if (!startOvertimeLoop(1)) return; // 需要人类选边 → 停在此处
@@ -438,7 +445,7 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
     }
 
     // half === 'OT'
-    if (state.otScore.T >= OT_WIN_SCORE || state.otScore.CT >= OT_WIN_SCORE) { endMatch(); return; }
+    if (state.otScore.A >= OT_WIN_SCORE || state.otScore.B >= OT_WIN_SCORE) { endMatch(); return; }
     if (state.roundInHalf >= OT_ROUNDS_PER_HALF * 2) {
       // 2-2 平 → 新循环（此时必为 2-2，否则已分出胜负）
       state.roundInHalf = 0;
@@ -454,7 +461,7 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
 
   function startOvertimeLoop(loop) {
     state.otLoop = loop;
-    state.otScore = { T: 0, CT: 0 };
+    state.otScore = { A: 0, B: 0 };
     resetEconomy(state.sides, OT_RESET_MONEY);
     log({ type: 'OVERTIME_START', loop, money: { T: sideMoney(state.sides.T), CT: sideMoney(state.sides.CT) } });
     const chooser = loop % 2 === 1 ? otherOf(state.startChooser) : state.startChooser;

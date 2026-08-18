@@ -212,11 +212,14 @@ check('C4-4 AWP阵亡 → 下回合默认手枪', () => {
 
 // ══ 场景 5：半场重置 $800 / 加时循环 $10000 ══════════════════
 check('C4-5 半场重置$800 / 加时循环$10000', () => {
-  // R1-6 攻方全胜（6-0）→ 半场换边；R7-12 守方全胜（6-6）→ 加时；加时攻方 3 连胜 → 终局
+  // 按队伍计分：上半场攻方全胜（某队 +6）→ 半场换边；下半场攻方全胜（另一队 +6）→ 6-6 进加时；
+  // 加时循环 1：攻方 2 连胜 → 换边后守方胜（+3）→ 加时线 3 分结束。
   const queue = [];
-  for (let i = 0; i < 6; i++) queue.push(...['a', 'a', 'a', 'a', 'a']);   // 上半场 T 横扫
-  for (let i = 0; i < 6; i++) queue.push(...['b', 'b', 'b', 'b', 'b']);   // 下半场 CT 横扫
-  for (let i = 0; i < 3; i++) queue.push(...['a', 'a', 'a', 'a', 'a']);   // 加时攻方 3 连胜
+  for (let i = 0; i < 6; i++) queue.push(...['a', 'a', 'a', 'a', 'a']);   // 上半场 T（队 X）横扫
+  for (let i = 0; i < 6; i++) queue.push(...['a', 'a', 'a', 'a', 'a']);   // 下半场换边后新 T（队 Y）横扫 → 6-6
+  queue.push(...['a', 'a', 'a', 'a', 'a']);                                // 加时 R1：T 胜
+  queue.push(...['a', 'a', 'a', 'a', 'a']);                                // 加时 R2：T 胜
+  queue.push(...['b', 'b', 'b', 'b', 'b']);                                // 加时 R3（换边）：守方（原 T 队）胜 → 3 分
   const m = createMatch({ seed: 505, mapId: 'mirage', human: true, ai: null, duelFn: scriptedDuel(queue) });
   let sawReset = false;
   let sawOT = false;
@@ -257,8 +260,9 @@ check('C4-5 半场重置$800 / 加时循环$10000', () => {
   }
   ok(sawReset, '应观察到半场重置');
   ok(sawOT, '应观察到加时循环');
-  eq(m.state.result.score.T, 9, '终局比分 T（6+3）');
-  eq(m.state.result.score.CT, 6, '终局比分 CT');
+  // 按队伍计分：胜队 6+3=9，负队 6
+  eq(Math.max(m.state.result.score.A, m.state.result.score.B), 9, '胜队总分 9（6+3）');
+  eq(Math.min(m.state.result.score.A, m.state.result.score.B), 6, '负队总分 6');
   eq(m.state.result.rounds, 15, '总回合数 12+3');
 });
 
