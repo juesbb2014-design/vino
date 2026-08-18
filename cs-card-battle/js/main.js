@@ -245,6 +245,8 @@ function onSettleContinue() {
 
 // ── 启动 ────────────────────────────────────────────────
 $('#btn-start').addEventListener('click', startNewGame);
+window.__VERSION = 'v0.1-不限时';
+console.log(`%c反恐大战 M0 ${window.__VERSION}`, 'color:#ffc94d;font-weight:bold', '— 准备阶段不限时，无倒计时');
 
 // 浏览器 Console 测试入口（C2）
 window.runL0 = async () => {

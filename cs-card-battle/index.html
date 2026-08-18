@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>反恐大战 · CS 卡牌对战</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
   <div id="app">
@@ -17,7 +17,7 @@
         <p class="subtitle">CS2 主题卡牌对战 · 暗布阵 × 经济 × 连锁对枪</p>
         <button id="btn-start" class="btn btn-primary btn-lg">开始对局</button>
         <p class="hint">随机地图（Mirage / Inferno / Anubis）· 玩家 vs 简单电脑<br>上下半场各 6 回合 · 先 7 分胜 · 6-6 加时</p>
-        <p class="hint dim">原型版 M0 · 引擎无头化 + seed 回放 · <span id="l0-hint">控制台 window.runL0() 可跑 L0 测试</span></p>
+        <p class="hint dim">原型版 M0 · <b id="version-badge" style="color:var(--gold)">v0.1 · 准备阶段不限时</b><br>引擎无头化 + seed 回放 · 控制台 window.runL0() 可跑 L0 测试</p>
       </div>
     </section>
 
@@ -35,6 +35,6 @@
   <div id="overlay" class="overlay hidden"></div>
   <div id="toast" class="toast hidden"></div>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=2"></script></script>
 </body>
 </html>
