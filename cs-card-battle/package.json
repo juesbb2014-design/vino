@@ -10,6 +10,7 @@
     "replay": "node tests/replay.js",
     "integration": "node tests/integration.js",
     "scenarios": "node tests/scenarios.js",
+    "features": "node tests/features.test.js",
     "validate": "node js/config/validate.js"
   }
 }

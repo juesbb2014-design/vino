@@ -5,6 +5,7 @@
 // UI 只读引擎状态：所有变更走 match.applyPurchase / match.updateLayout。
 
 import { WEAPONS, UTILITIES, vsDefaultPistolPct, weaponUsableBy } from '../config/weapons.js';
+import { planAutoBuy } from './autobuy.js';
 
 const weaponOrder = ['p250', 'duals', 'deagle', 'mp7', 'scout', 'ak47', 'm4a1', 'awp'];
 
@@ -93,6 +94,7 @@ export function renderSetup(match, opts = {}) {
 
     actions.innerHTML = `
       ${isAttacker ? `<button class="btn ${planterMode ? 'btn-primary' : ''}" id="btn-planter">🎒带包</button>` : ''}
+      <button class="btn" id="btn-autobuy" title="按团队资金为每人配置对枪胜率最高的装备，可再手动调整">⚡自动购买</button>
       <button class="btn" id="btn-auto">自动布阵 3-2</button>
       <button class="btn btn-primary" id="btn-confirm" ${canConfirm() ? '' : 'disabled'}>确认布阵</button>`;
 
@@ -107,6 +109,29 @@ export function renderSetup(match, opts = {}) {
         planterMode = !planterMode;
         btnPlanter.classList.toggle('btn-primary', planterMode);
         stage.querySelectorAll('.card').forEach((el) => el.classList.toggle('planter-target', planterMode));
+      });
+    }
+    const btnAutobuy = document.querySelector('#btn-autobuy');
+    if (btnAutobuy) {
+      btnAutobuy.addEventListener('click', () => {
+        // 自动购买：规划器按团队资金出方案（Rating 降序先买高赔率武器再补道具），
+        // 引擎按方案顺序扣款（本人不足自动用队友资金）；完成后仍可逐卡手动调整
+        const actions = planAutoBuy(fighters, hf);
+        let bought = false;
+        try {
+          for (const a of actions) {
+            match.applyPurchase(HUMAN, a.idx, { weapon: a.weapon, utils: a.utils });
+            bought = true;
+          }
+        } catch (err) {
+          const t = document.querySelector('#toast');
+          t.textContent = err.message;
+          t.classList.remove('hidden');
+          setTimeout(() => t.classList.add('hidden'), 2200);
+        }
+        if (bought && hooks.onBuy) hooks.onBuy();
+        render();
+        if (onChange) onChange();
       });
     }
     const btnAuto = document.querySelector('#btn-auto');
@@ -249,6 +274,7 @@ export function renderSetup(match, opts = {}) {
   function openBuyPanel(f) {
     const usable = weaponOrder.filter((id) => weaponUsableBy(id, hf));
     const ownedUtils = f.utils.length;
+    const teamPool = fighters.reduce((s, x) => s + x.money, 0);
     let selWeapon = null; // null = 保留当前
     const selUtils = [];
 
@@ -256,14 +282,14 @@ export function renderSetup(match, opts = {}) {
       <div class="sheet-mask" id="buy-mask">
         <div class="sheet">
           <h3>${f.name} · 购买</h3>
-          <div class="sheet-money">余额 $${f.money}（当前装备：${WEAPONS[f.weapon] ? WEAPONS[f.weapon].name : '默认手枪'}）</div>
+          <div class="sheet-money">本卡余额 $${f.money} · 团队可用 $${teamPool}（不足时自动使用队友资金）<br>当前装备：${WEAPONS[f.weapon] ? WEAPONS[f.weapon].name : '默认手枪'}</div>
           <div class="buy-group">
             <h4>武器（本回合限购 1 把${f.buys.weapon ? ' · 已购买' : ''}）</h4>
             <div class="buy-grid" id="buy-weapons">
               <button class="buy-item ${selWeapon == null ? 'sel' : ''}" data-w="">保留当前</button>
               ${usable.map((id) => {
                 const w = WEAPONS[id];
-                const afford = f.money >= w.price && !f.buys.weapon;
+                const afford = teamPool >= w.price && !f.buys.weapon;
                 return `<button class="buy-item ${afford ? '' : 'disable'}" data-w="${id}" ${afford ? '' : 'disabled'}>
                   <div class="bi-name">${w.name}</div>
                   <div class="bi-price">$${w.price}</div>
@@ -277,7 +303,7 @@ export function renderSetup(match, opts = {}) {
             <div class="buy-grid" id="buy-utils">
               ${Object.values(UTILITIES).map((u) => {
                 const canAdd = ownedUtils + selUtils.length < 2;
-                const afford = f.money >= u.price && canAdd;
+                const afford = teamPool >= u.price && canAdd;
                 return `<button class="buy-item" data-u="${u.id}" ${afford ? '' : 'disabled'}>
                   <div class="bi-name">${u.name}</div>
                   <div class="bi-price">$${u.price}</div>
@@ -314,7 +340,7 @@ export function renderSetup(match, opts = {}) {
         const xid = x.dataset.u;
         const wouldAdd = !selUtils.includes(xid);
         const over = ownedUtils + selUtils.length + (wouldAdd ? 1 : 0) > 2;
-        const afford = f.money >= UTILITIES[xid].price;
+        const afford = teamPool >= UTILITIES[xid].price;
         x.disabled = (wouldAdd && over) || !afford;
       });
     });

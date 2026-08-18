@@ -203,7 +203,25 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
     if (state.round.sides[factionOf(playerKey)].submitted) throw new Error('该侧已确认布阵');
   }
 
-  // 玩家侧实时购买（UI 调用）：1 武器 + ≤2 道具；扣款即时生效（该选手钱包）
+  // 玩家侧实时购买（UI 调用）：1 武器 + ≤2 道具；扣款即时生效。
+  // 「发装备」：先扣本人钱包，不足部分依次从队友钱包补足（idx 升序），团队总额不足才报错。
+  function teamDeduct(playerKey, buyerIdx, amount) {
+    const fighters = state.players[playerKey].fighters;
+    let rest = amount;
+    const order = [fighters[buyerIdx], ...fighters.filter((f) => f.idx !== buyerIdx)];
+    for (const f of order) {
+      const take = Math.min(f.money, rest);
+      f.money -= take;
+      rest -= take;
+      if (rest <= 0) break;
+    }
+    if (rest > 0) throw new Error('团队余额不足');
+  }
+
+  function teamTotal(playerKey) {
+    return state.players[playerKey].fighters.reduce((s, f) => s + f.money, 0);
+  }
+
   function applyPurchase(playerKey, cardIdx, purchase = {}) {
     assertSetupPhase(playerKey);
     const fighter = state.players[playerKey].fighters[cardIdx];
@@ -214,8 +232,8 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
       if (fighter.buys.weapon) throw new Error('本回合已购买武器（每人限 1 把）');
       if (!WEAPONS[purchase.weapon]) throw new Error(`未知武器 ${purchase.weapon}`);
       if (!weaponUsableBy(purchase.weapon, faction)) throw new Error('该武器不在本阵营可用');
-      if (fighter.money < WEAPONS[purchase.weapon].price) throw new Error('余额不足');
-      fighter.money -= WEAPONS[purchase.weapon].price;
+      if (teamTotal(playerKey) < WEAPONS[purchase.weapon].price) throw new Error('团队余额不足');
+      teamDeduct(playerKey, cardIdx, WEAPONS[purchase.weapon].price);
       fighter.weapon = purchase.weapon;
       fighter.buys.weapon = purchase.weapon;
     }
@@ -223,8 +241,8 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
     for (const uid of purchase.utils || []) {
       if (!UTILITIES[uid]) throw new Error(`未知道具 ${uid}`);
       if (fighter.utils.length >= 2) throw new Error('道具上限 2 件');
-      if (fighter.money < UTILITIES[uid].price) throw new Error('余额不足');
-      fighter.money -= UTILITIES[uid].price;
+      if (teamTotal(playerKey) < UTILITIES[uid].price) throw new Error('团队余额不足');
+      teamDeduct(playerKey, cardIdx, UTILITIES[uid].price);
       fighter.utils.push(uid);
       fighter.buys.utils.push(uid);
     }
