@@ -12,7 +12,7 @@ import { renderHUD, renderHistoryPanel } from './ui/hud.js';
 import { renderSetup } from './ui/setup.js';
 import { renderReveal } from './ui/reveal.js';
 import { renderDuelAnims } from './ui/duelanims.js';
-import { renderSettle } from './ui/settle.js';
+import { renderSettle, renderMatchEnd } from './ui/settle.js';
 import { createGuide } from './ui/guide.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -193,19 +193,12 @@ function onSettleContinue() {
   renderHUDNow();
 
   if (match.state.phase === 'MATCH_END') {
-    const r = match.state.result;
-    const map = MAPS[match.state.mapId];
-    showOverlay(`
-      <div class="overlay-card">
-        <h2>${r.humanWon ? '🏆 胜利！' : '💀 失败'}</h2>
-        <p>最终比分 <b>你 ${r.score.A} : ${r.score.B} 电脑</b>（${r.rounds} 回合 · ${map.name}）</p>
-        <button class="btn btn-primary btn-lg" id="btn-rematch">再来一局</button>
-      </div>`);
-    $('#btn-rematch').addEventListener('click', () => {
-      hideOverlay();
-      screenGame.classList.add('hidden');
-      screenMenu.classList.remove('hidden');
-      match = null;
+    renderMatchEnd(match, {
+      onRematch: () => {
+        screenGame.classList.add('hidden');
+        screenMenu.classList.remove('hidden');
+        match = null;
+      },
     });
     return;
   }

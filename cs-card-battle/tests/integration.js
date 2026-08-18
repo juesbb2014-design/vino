@@ -85,6 +85,25 @@ function runOne(seed, timeoutMode) {
   }
   const r = match.state.result;
   if (!r.winnerPlayer) throw new Error(`无胜者 seed=${seed}`);
+  // 累计战绩一致性：全场 matchKills 总和 == 各回合 ROUND_END 击杀总和；
+  // matchDeaths 总和 == matchKills 总和（每次击杀对应一次阵亡）
+  const roundKills = match.state.events
+    .filter((e) => e.type === 'ROUND_END')
+    .reduce((s, e) => s + e.kills.T + e.kills.CT, 0);
+  let mk = 0;
+  let md = 0;
+  let mp = 0;
+  for (const pk of ['A', 'B']) {
+    for (const f of match.state.players[pk].fighters) {
+      mk += f.matchKills;
+      md += f.matchDeaths;
+      mp += f.matchPlants;
+    }
+  }
+  if (mk !== roundKills) throw new Error(`累计击杀不一致 seed=${seed}: ${mk} vs ${roundKills}`);
+  if (md !== roundKills) throw new Error(`累计阵亡不一致 seed=${seed}: ${md} vs ${roundKills}`);
+  if (mk > r.rounds * 10) throw new Error(`累计击杀超上限 seed=${seed}`);
+  if (mp > r.rounds) throw new Error(`累计下包超上限 seed=${seed}`);
   return r;
 }
 

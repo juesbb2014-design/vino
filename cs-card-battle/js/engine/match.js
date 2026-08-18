@@ -87,6 +87,8 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
       weapon: null, utils: [], region: null, order: null, planter: false,
       alive: true, chain: 0, kills: 0, deaths: 0, planted: false,
       buys: { weapon: null, utils: [] },
+      // 全场累计战绩（跨回合，不随回合重置；供回合结算「累计 K/D」与终局总战绩使用）
+      matchKills: 0, matchDeaths: 0, matchPlants: 0,
     }));
   }
 
@@ -345,6 +347,14 @@ export function createMatch({ seed, mapId, human = true, ai = null, duelFn = nul
     const result = resolveRound(state.round, { mapId }, rng, duelFn || duel);
     state.round.result = result;
     state.pendingIncome = result;
+    // 全场累计战绩（每回合结算时累加，供回合结算「累计 K/D」与终局总战绩）
+    for (const side of ['T', 'CT']) {
+      for (const f of state.round.sides[side].fighters) {
+        f.matchKills += f.kills;
+        f.matchDeaths += f.deaths;
+        if (f.planted) f.matchPlants += 1;
+      }
+    }
     for (const ev of result.events) {
       log({ type: ev.type, ...ev });
     }
