@@ -1,5 +1,5 @@
 // 反恐大战 · 对局 HUD（M0-tasks B2）
-// 比分 / 回合数 / 阶段指示 / 双方金钱（敌方可见）/ 倒计时 / A-B 分布历史板入口
+// 比分 / 回合数 / 阶段指示 / 双方金钱（敌方可见）/ A-B 分布历史板入口
 // 直接读引擎状态渲染（UI 不另存数据）。
 
 import { MAPS } from '../config/maps.js';
@@ -7,7 +7,7 @@ import { sideMoney } from '../engine/economy.js';
 
 const PHASE_LABEL = {
   SIDE_CHOICE: '选边中',
-  SETUP: '暗阶段 · 购买+布阵',
+  SETUP: '暗阶段 · 购买+布阵（不限时）',
   RESOLVED: '对枪结算',
   MATCH_END: '终局',
 };
@@ -19,10 +19,6 @@ export function renderHUD(state, opts = {}) {
   const ef = hf === 'T' ? 'CT' : 'T';
   const halfLabel = state.half === 'FIRST' ? '上半场' : state.half === 'SECOND' ? '下半场' : `加时·循环${state.otLoop}`;
   const maxRounds = state.half === 'OT' ? 4 : 6;
-  const timerLeft = opts.timerLeft;
-  const timerText = state.phase === 'SETUP' && timerLeft != null
-    ? `<div class="hud-timer ${timerLeft < 5000 ? 'warn' : ''}">${Math.ceil(timerLeft / 1000)}s</div>`
-    : '';
   const map = MAPS[state.mapId];
 
   hud.innerHTML = `
@@ -39,7 +35,6 @@ export function renderHUD(state, opts = {}) {
       <span class="mine">我方 $${sideMoney(state.sides[hf])}</span>
       <span class="theirs">敌方 $${sideMoney(state.sides[ef])}</span>
     </div>
-    ${timerText}
     <button class="btn btn-sm btn-ghost" id="btn-history" title="A/B 分布历史板">📋</button>
   `;
 

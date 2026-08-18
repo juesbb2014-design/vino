@@ -28,7 +28,9 @@ export const HALF_RESET_MONEY = 800;     // 半场重置（手枪局）
 export const OT_RESET_MONEY = 10000;     // 加时循环重置
 
 // 阶段
-export const SETUP_TIME_LIMIT_MS = 20000; // 暗阶段 20 秒上限
+// 暗阶段时限：产品决策改为「不限时」（原 GDD §5/§13 为 20 秒；Infinity = 不限时）。
+// 超时兜底逻辑（沿用上回合布阵）仍保留在 engine/match.js 的 fallbackSetup，供未来恢复限时或调试使用。
+export const SETUP_TIME_LIMIT_MS = Infinity;
 
 export const REGIONS = ['A', 'B'];       // 两个包区
 export const FACTION_NAMES = { T: '进攻方', CT: '防守方' };

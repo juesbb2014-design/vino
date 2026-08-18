@@ -1,11 +1,11 @@
 // 反恐大战 · 弱交互引导（M0-tasks B7 / M0-scope §9）
 // 仅玩家侧、仅首局第 1 回合暗阶段出现（内存记忆）；3 步浮动气泡，
-// 每步在玩家完成对应操作时自动进入下一步；任意时刻可「跳过」；不冻结 20s 倒计时。
+// 每步在玩家完成对应操作时自动进入下一步；任意时刻可「跳过」（准备阶段不限时）。
 
 const STEPS = [
   { anchor: '.hand .card', fallback: '.hand', text: '点击任意一张卡，购买武器或道具（道具只对首次对枪生效，性价比很高）' },
   { anchor: '.zones .zone', fallback: '#stage', text: '把卡拖到 A 区或 B 区的槽位。从左到右 = 出战顺序，先上场的先打！' },
-  { anchor: '#btn-confirm', fallback: '#actions', text: '点「确认布阵」开始对枪。双方都确认会提前结束倒计时。' },
+  { anchor: '#btn-confirm', fallback: '#actions', text: '点「确认布阵」开始对枪。慢慢想，不限时间。' },
 ];
 
 export function createGuide(opts = {}) {

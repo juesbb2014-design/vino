@@ -1,7 +1,7 @@
 // 反恐大战 · 暗阶段交互（M0-tasks B3 / M0-scope §3）
 // 卡牌横排（手牌）→ 点卡开购买面板（1 武器 + ≤2 道具、扣款、赔率提示）
 // → 拖卡到 A/B 区槽位（槽位顺序 = 出战顺序，支持触控 Pointer 事件）
-// → 进攻方「带包」标记 → 「确认布阵」双方确认即提前结束；20s 倒计时由 main.js 驱动
+// → 进攻方「带包」标记 → 「确认布阵」双方确认即开打（准备阶段不限时）
 // UI 只读引擎状态：所有变更走 match.applyPurchase / match.updateLayout。
 
 import { WEAPONS, UTILITIES, vsDefaultPistolPct, weaponUsableBy } from '../config/weapons.js';

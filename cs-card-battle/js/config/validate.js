@@ -38,7 +38,7 @@ check('败者奖金封顶', C.LOSS_BONUS_CAP, 3400);
 check('金钱上限', C.MONEY_CAP, 16000);
 check('半场重置', C.HALF_RESET_MONEY, 800);
 check('加时经济', C.OT_RESET_MONEY, 10000);
-check('暗阶段上限(ms)', C.SETUP_TIME_LIMIT_MS, 20000);
+check('暗阶段时限（产品决策：不限时）', C.SETUP_TIME_LIMIT_MS, Infinity);
 
 console.log('== 武器（GDD §8.1）==');
 const wpn = [

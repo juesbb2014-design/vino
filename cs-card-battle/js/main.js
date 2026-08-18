@@ -1,6 +1,6 @@
 // 反恐大战 · M0 前端入口（M0-tasks B1 骨架）
 // 状态总线：UI 只读引擎状态（match.state），全部状态变更走引擎方法。
-// 阶段驱动：SIDE_CHOICE → SETUP(20s) → RESOLVED(揭晓→对枪→结算) → 下一回合 / 半场 / 加时 / 终局
+// 阶段驱动：SIDE_CHOICE → SETUP(不限时，双方确认即开打) → RESOLVED(揭晓→对枪→结算) → 下一回合 / 半场 / 加时 / 终局
 // 本文件为 B1 骨架：菜单/随机图/抛硬币/选边 + 演示桩（B2-B7 逐项替换为正式 UI 模块）
 
 import { createMatch } from './engine/match.js';
@@ -8,7 +8,6 @@ import { createAI } from './ai.js';
 import { MAPS, MAP_IDS } from './config/maps.js';
 import { createRng } from './engine/rng.js';
 import { sideMoney } from './engine/economy.js';
-import { SETUP_TIME_LIMIT_MS } from './config/constants.js';
 import { renderHUD, renderHistoryPanel } from './ui/hud.js';
 import { renderSetup } from './ui/setup.js';
 import { renderReveal } from './ui/reveal.js';
@@ -25,8 +24,6 @@ const overlayEl = $('#overlay');
 
 let match = null;
 let ai = null;
-let timerHandle = null;
-let timerEndAt = 0;
 let guideDone = false;
 let guide = null; // B7 引导模块实例
 
@@ -62,7 +59,6 @@ function humanFaction() { return match.factionOf('A'); }
 function renderHUDNow() {
   renderHUD(match.state, {
     humanFaction: humanFaction(),
-    timerLeft: timerEndAt ? Math.max(0, timerEndAt - Date.now()) : null,
     openHistory: renderHistoryPanel,
   });
 }
@@ -145,7 +141,6 @@ function beginRound() {
   if (match.state.phase === 'SETUP') {
     match.submitAISetup('B');
     if (match.state.phase === 'SETUP') {
-      startSetupTimer();
       setupStub();
       maybeStartGuide();
       return;
@@ -165,27 +160,7 @@ function maybeStartGuide() {
   });
 }
 
-function startSetupTimer() {
-  stopTimer();
-  timerEndAt = Date.now() + SETUP_TIME_LIMIT_MS;
-  timerHandle = setInterval(() => {
-    const left = Math.max(0, timerEndAt - Date.now());
-    renderHUDNow();
-    if (left <= 0) {
-      stopTimer();
-      toast('超时：沿用上回合布阵');
-      match.fallbackSetup('A');
-      onRoundResolved();
-    }
-  }, 100);
-}
-
-function stopTimer() {
-  if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
-  timerEndAt = 0;
-}
-
-// 玩家确认布阵（setup 模块回调）
+// 玩家确认布阵（setup 模块回调）；准备阶段不限时，玩家确认后双方都齐即开打
 function humanConfirm() {
   try {
     match.submitSetup('A');
@@ -194,12 +169,10 @@ function humanConfirm() {
     setupStub(); // 恢复交互状态
     return;
   }
-  stopTimer();
   onRoundResolved();
 }
 
 function onRoundResolved() {
-  stopTimer();
   if (guide) { guide.dismiss(); guide = null; guideDone = true; }
   renderHUDNow();
   revealStub();
