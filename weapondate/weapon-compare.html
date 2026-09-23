@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS2 武器数值对比 · M14</title>
+<style>
+:root{
+  --bg:#1a1c1e;
+  --bg2:#222528;
+  --panel:#2a2e32;
+  --panel2:#32373c;
+  --line:#3d4349;
+  --text:#d5d8da;
+  --dim:#8b9196;
+  --orange:#de9b35;
+  --orange-b:#f5b942;
+  --orange-d:#a86f1d;
+  --win:#de9b35;
+  --lose:#6f767c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--text)}
+body{
+  font-family:"Bahnschrift","DIN Alternate","Segoe UI Semibold","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(1200px 600px at 50% -10%,rgba(222,155,53,.12),transparent 70%),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 2px,transparent 2px 6px);
+  min-height:100vh;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 80px}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border-bottom:2px solid var(--line);padding-bottom:14px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:34px;height:34px;background:var(--orange);transform:skewX(-12deg);
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:#1a1c1e;font-size:17px}
+.mark span{transform:skewX(12deg)}
+h1{font-size:clamp(20px,3vw,28px);letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+h1 em{color:var(--orange);font-style:normal}
+.sub{color:var(--dim);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+
+/* ---------- selector ---------- */
+.picker{margin-bottom:22px}
+.picker-label{font-size:11px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase;margin-bottom:10px}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{
+  position:relative;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel));
+  color:var(--text);padding:11px 20px;cursor:pointer;transform:skewX(-12deg);
+  font:inherit;font-size:13px;letter-spacing:.12em;text-transform:uppercase;transition:.16s ease;
+}
+.chip>span{display:block;transform:skewX(12deg)}
+.chip small{display:block;transform:skewX(12deg);font-size:10px;letter-spacing:.1em;color:var(--dim);margin-top:2px}
+.chip:hover{border-color:var(--orange-d);color:#fff}
+.chip.on{background:linear-gradient(180deg,var(--orange-b),var(--orange));border-color:var(--orange-b);color:#20160a;font-weight:800}
+.chip.on small{color:#4a3208}
+
+/* ---------- versus head ---------- */
+.vs{display:grid;grid-template-columns:1fr 92px 1fr;gap:10px;align-items:stretch;margin-bottom:8px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+  border-top:3px solid var(--orange);padding:16px 18px;position:relative;overflow:hidden}
+.card.right{border-top-color:#7e868d}
+.card:after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;
+  background:rgba(255,255,255,.03);transform:rotate(35deg)}
+.card .tag{font-size:10px;letter-spacing:.2em;color:var(--orange);text-transform:uppercase}
+.card.right .tag{color:var(--dim)}
+.card h2{font-size:clamp(18px,2.6vw,26px);letter-spacing:.08em;text-transform:uppercase;margin:4px 0 6px}
+.card .meta{font-size:11px;color:var(--dim);letter-spacing:.06em}
+.card .meta b{color:var(--text);font-weight:600}
+.vsmid{display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;
+  color:var(--orange);letter-spacing:.04em}
+
+/* ---------- stat groups ---------- */
+.group{margin-top:26px;border:1px solid var(--line);background:rgba(34,37,40,.6)}
+.ghead{display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(90deg,rgba(222,155,53,.18),transparent 60%);
+  border-bottom:1px solid var(--line)}
+.gnum{width:24px;height:24px;background:var(--orange);color:#1a1c1e;font-weight:800;font-size:12px;
+  display:flex;align-items:center;justify-content:center;transform:skewX(-12deg)}
+.gnum span{transform:skewX(12deg)}
+.gtitle{font-size:14px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.gnote{margin-left:auto;font-size:11px;color:var(--dim);letter-spacing:.06em}
+
+.row{display:grid;grid-template-columns:1fr 250px 1fr;align-items:center;
+  border-bottom:1px solid rgba(61,67,73,.55);padding:9px 14px;gap:8px}
+.row:last-child{border-bottom:none}
+.row:hover{background:rgba(255,255,255,.022)}
+.name{text-align:center;font-size:12.5px;letter-spacing:.05em;color:var(--text)}
+.name i{display:block;font-style:normal;font-size:10px;color:#71777c;letter-spacing:.02em;margin-top:2px;
+  font-family:ui-monospace,Consolas,monospace}
+.side{display:flex;align-items:center;gap:10px}
+.side.l{flex-direction:row-reverse}
+.val{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.val u{text-decoration:none;font-size:11px;color:var(--dim);margin-left:4px;font-weight:600}
+.val s{text-decoration:none;display:block;font-size:11px;color:var(--dim);font-weight:600;margin-top:1px}
+.bar{flex:1;height:6px;background:#23272a;position:relative;overflow:hidden;min-width:30px}
+.bar i{position:absolute;top:0;bottom:0;background:var(--lose);transition:width .35s ease}
+.l .bar i{right:0}
+.l .bar i{left:auto}
+.side.l .bar i{right:0;left:auto}
+.side.r .bar i{left:0}
+.win .val{color:var(--orange-b)}
+.win .bar i{background:linear-gradient(90deg,var(--orange-d),var(--orange-b))}
+.delta{font-size:11px;color:var(--dim);letter-spacing:.04em;text-align:center;margin-top:3px}
+.delta.up{color:var(--orange)}
+.delta.down{color:#7f868c}
+.tie .val{color:var(--text)}
+.flag{font-size:10px;letter-spacing:.14em;padding:2px 7px;border:1px solid var(--line);color:var(--dim);text-transform:uppercase}
+.flag.y{border-color:var(--orange-d);color:var(--orange)}
+
+.foot{margin-top:30px;color:#6e747a;font-size:11px;line-height:1.9;letter-spacing:.04em}
+.foot b{color:var(--dim)}
+
+@media(max-width:820px){
+  .vs{grid-template-columns:1fr;gap:6px}
+  .vsmid{padding:2px 0;font-size:18px}
+  .row{grid-template-columns:1fr;gap:4px;padding:12px 14px}
+  .name{order:-1;text-align:left}
+  .side.l{flex-direction:row}
+  .side.l .bar i{left:0;right:auto}
+  .val{font-size:16px}
+  .side:before{content:attr(data-w);font-size:10px;color:var(--dim);letter-spacing:.1em;min-width:62px;text-transform:uppercase}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="brand">
+      <div class="mark"><span>CS</span></div>
+      <div>
+        <h1>武器数值对比 · <em>M14</em></h1>
+        <div class="sub">prefab stats · counter-strike 2</div>
+      </div>
+    </div>
+    <div class="sub">网易BUFF制作，数据来源游戏文件解包</div>
+  </div>
+
+  <div class="picker">
+    <div class="picker-label">选择对比武器</div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="vs">
+    <div class="card" id="cardL"></div>
+    <div class="vsmid">VS</div>
+    <div class="card right" id="cardR"></div>
+  </div>
+
+  <div id="groups"></div>
+
+  <div class="foot">
+    <b>说明：</b>数值取自各武器 prefab 定义，橙色表示该项在两者对比中更优；中性项（射程、镜倍率、弹药口径等）不作优劣判定。<br>
+    <b>[腰射 / 瞄准]</b> 形式的数值：前者为未开镜（机瞄）状态，后者为开镜/瞄准状态。<br>
+    <b>总备弹</b>由 <code>m_nPrimaryReserveAmmoMax</code> 换算：若 <code>m_bReserveAmmoAsClips = true</code> 则为「弹匣数 × 每匣容量」，否则为子弹发数。
+  </div>
+</div>
+
+<script>
+const W = {
+  m14:{
+    name:"M14", full:"weapon_m14", type:"步枪 / 机瞄 (未完成)", base:"rifle",
+    damage:115, hs:4.0, armor:1.95, pen:2.5, rangeMod:0.945, range:8192,
+    cycle:1.85, auto:false, flinchL:0.35, flinchS:0.4,
+    clip:5, reserveRaw:5, asClips:false, reserve:5, ammo:"BULLET_PLAYER_338MAG",
+    deploy:1.85, reloadLock:0.466667, singleShell:true,
+    spread:[0.002,0.002], stand:[0.0708,0.0045], crouch:[0.0506,0.0025],
+    move:[0.17648,0.15], fire:[0.05385,0.05385], jump:[0.13383,0.13383],
+    land:[0.000307,0.0001], ladder:[0.1365,0.1365],
+    recoil:[78,25], recoilVar:[15,2], angleVar:[20,20],
+    recStand:0.34539, recCrouch:0.24671,
+    zoom:1, fov:"75 (机瞄)",
+    speed:[200,130], weight:30, moveFactor:1.0,
+    price:4100, kill:100
+  },
+  awp:{
+    name:"AWP", full:"weapon_awp", type:"狙击步枪", base:"sniper_rifle",
+    damage:115, hs:4.0, armor:1.95, pen:2.5, rangeMod:0.99, range:8192,
+    cycle:1.455, auto:false, flinchL:0.35, flinchS:0.4,
+    clip:5, reserveRaw:2, asClips:true, reserve:10, ammo:"BULLET_PLAYER_338MAG",
+    deploy:1.266667, reloadLock:3.666667, singleShell:false,
+    spread:[0.0002,0.0002], stand:[0.0808,0.002], crouch:[0.0606,0.0015],
+    move:[0.17648,0.17648], fire:[0.05385,0.05385], jump:[0.13383,0.13383],
+    land:[0.000307,0.0001], ladder:[0.1365,0.1365],
+    recoil:[78,25], recoilVar:[15,2], angleVar:[20,20],
+    recStand:0.34539, recCrouch:0.24671,
+    zoom:2, fov:"40 / 10",
+    speed:[200,100], weight:30, moveFactor:1.0,
+    price:4750, kill:100
+  },
+  ssg08:{
+    name:"SSG 08", full:"weapon_ssg08", type:"狙击步枪", base:"sniper_rifle",
+    damage:88, hs:4.0, armor:1.7, pen:2.5, rangeMod:0.98, range:8192,
+    cycle:1.25, auto:false, flinchL:0.35, flinchS:0.4,
+    clip:10, reserveRaw:2, asClips:true, reserve:20, ammo:"BULLET_PLAYER_762MM",
+    deploy:1.0, reloadLock:3.7, singleShell:false,
+    spread:[0.00028,0.00023], stand:[0.0317,0.003], crouch:[0.02378,0.0028],
+    move:[0.12345,0.12345], fire:[0.02292,0.02292], jump:[0.00572,0.00572],
+    land:[0.000215,0.000215], ladder:[0.09549,0.09549],
+    recoil:[33,25], recoilVar:[15,2], angleVar:[20,20],
+    recStand:0.142096, recCrouch:0.055783,
+    zoom:2, fov:"40 / 15",
+    speed:[230,230], weight:30, moveFactor:1.0,
+    price:1700, kill:300
+  },
+  ak47:{
+    name:"AK-47", full:"weapon_ak47", type:"突击步枪", base:"rifle",
+    damage:36, hs:4.0, armor:1.55, pen:2.0, rangeMod:0.98, range:8192,
+    cycle:0.1, auto:true, flinchL:0.4, flinchS:0.55,
+    clip:30, reserveRaw:3, asClips:true, reserve:90, ammo:"BULLET_PLAYER_762MM",
+    deploy:1.0, reloadLock:2.466667, singleShell:false,
+    spread:[0.0006,0.0006], stand:[0.00641,0.00641], crouch:[0.00481,0.00481],
+    move:[0.17506,0.17506], fire:[0.0078,0.0078], jump:[0.14076,0.14076],
+    land:[0.000242,0.000242], ladder:[0.14,0.14],
+    recoil:[30,30], recoilVar:[0,0], angleVar:[70,70],
+    recStand:0.368, recCrouch:0.305257,
+    zoom:0, fov:"—",
+    speed:[215,215], weight:25, moveFactor:1.0,
+    price:2700, kill:300
+  },
+  m4a1s:{
+    name:"M4A1-S", full:"weapon_m4a1_silencer", type:"突击步枪 / 消音", base:"rifle",
+    damage:38, hs:3.475, armor:1.4, pen:2.0, rangeMod:0.94, range:8192,
+    cycle:0.1, auto:true, flinchL:0.4, flinchS:0.4,
+    clip:20, reserveRaw:3, asClips:true, reserve:60, ammo:"BULLET_PLAYER_556MM_SMALL",
+    deploy:1.133333, reloadLock:3.066667, singleShell:false,
+    spread:[0.0006,0.0005], stand:[0.0049,0.0049], crouch:[0.0041,0.0041],
+    move:[0.09288,0.122], fire:[0.012,0.007], jump:[0.0997,0.0997],
+    land:[0.000197,0.000197], ladder:[0.110994,0.113672],
+    recoil:[25,21], recoilVar:[3,0], angleVar:[65,65],
+    recStand:0.338941, recCrouch:0.2421,
+    zoom:0, fov:"—",
+    speed:[225,225], weight:25, moveFactor:1.0,
+    price:2900, kill:300
+  }
+};
+
+const rpm = w => Math.round(60 / w.cycle);
+const dps = w => w.damage / w.cycle;
+const hsDmg = w => Math.round(w.damage * w.hs);
+const pair = (a,unit)=> a[0]===a[1] ? fmt(a[0])+(unit||"") : fmt(a[0])+" / "+fmt(a[1])+(unit||"");
+
+function fmt(v){
+  if(typeof v!=="number") return v;
+  if(Number.isInteger(v)) return String(v);
+  const s = Math.abs(v)<0.001 ? v.toFixed(6) : Math.abs(v)<1 ? v.toFixed(5) : v.toFixed(3);
+  return s.replace(/0+$/,"").replace(/\.$/,"");
+}
+
+/* dir: 1 = 越大越好, -1 = 越小越好, 0 = 中性 */
+const GROUPS = [
+  { title:"伤害相关", note:"damage & lethality", rows:[
+    {label:"基础伤害", key:"m_nDamage", dir:1, get:w=>w.damage},
+    {label:"爆头倍率", key:"m_flHeadshotMultiplier", dir:1, get:w=>w.hs},
+    {label:"爆头伤害（无甲）", key:"damage × hsMult", dir:1, get:w=>hsDmg(w)},
+    {label:"穿甲系数", key:"m_flArmorRatio", dir:1, get:w=>w.armor},
+    {label:"穿透力", key:"m_flPenetration", dir:1, get:w=>w.pen},
+    {label:"距离衰减系数", key:"m_flRangeModifier", dir:1, get:w=>w.rangeMod, sub:w=>"每 500 单位保留 "+Math.round(w.rangeMod*100)+"%"},
+    {label:"有效射程", key:"m_flRange", dir:0, get:w=>w.range},
+    {label:"射击间隔", key:"m_flCycleTime", dir:-1, get:w=>w.cycle, unit:"s"},
+    {label:"理论射速", key:"60 / cycleTime", dir:1, get:w=>rpm(w), unit:"RPM"},
+    {label:"理论 DPS", key:"damage / cycleTime", dir:1, get:w=>Math.round(dps(w)), unit:"/s"},
+    {label:"受击摇晃（大/小）", key:"m_flFlinchVelocityModifier", dir:-1, get:w=>w.flinchL, text:w=>fmt(w.flinchL)+" / "+fmt(w.flinchS)},
+    {label:"全自动", key:"m_bIsFullAuto", dir:0, bool:w=>w.auto},
+  ]},
+  { title:"弹药相关", note:"ammo & reload", rows:[
+    {label:"弹匣容量", key:"m_iMaxClip1", dir:1, get:w=>w.clip},
+    {label:"总备弹", key:"m_nPrimaryReserveAmmoMax", dir:1, get:w=>w.reserve,
+      sub:w=>w.asClips ? w.reserveRaw+" 匣 × "+w.clip+" 发" : w.reserveRaw+" 发（非整匣）"},
+    {label:"携弹总量", key:"clip + reserve", dir:1, get:w=>w.clip+w.reserve},
+    {label:"单发装填", key:"m_bReloadsSingleShells", dir:0, bool:w=>!!w.singleShell},
+    {label:"换弹后禁射时长", key:"m_flDisallowAttackAfterReloadStart", dir:-1, get:w=>w.reloadLock, unit:"s"},
+    {label:"掏枪时间", key:"m_flDeployDuration", dir:-1, get:w=>w.deploy, unit:"s"},
+    {label:"弹药口径", key:"m_nPrimaryAmmoType", dir:0, text:w=>w.ammo.replace("BULLET_PLAYER_","")},
+  ]},
+  { title:"弹道相关", note:"accuracy & recoil", rows:[
+    {label:"基础散布", key:"m_flSpread", dir:-1, get:w=>w.spread[0], text:w=>pair(w.spread)},
+    {label:"站立不准度", key:"m_flInaccuracyStand", dir:-1, get:w=>w.stand[0], text:w=>pair(w.stand)},
+    {label:"下蹲不准度", key:"m_flInaccuracyCrouch", dir:-1, get:w=>w.crouch[0], text:w=>pair(w.crouch)},
+    {label:"移动不准度", key:"m_flInaccuracyMove", dir:-1, get:w=>w.move[0], text:w=>pair(w.move)},
+    {label:"开火不准度", key:"m_flInaccuracyFire", dir:-1, get:w=>w.fire[0], text:w=>pair(w.fire)},
+    {label:"跳跃不准度", key:"m_flInaccuracyJump", dir:-1, get:w=>w.jump[0], text:w=>pair(w.jump)},
+    {label:"落地不准度", key:"m_flInaccuracyLand", dir:-1, get:w=>w.land[0], text:w=>pair(w.land)},
+    {label:"爬梯不准度", key:"m_flInaccuracyLadder", dir:-1, get:w=>w.ladder[0], text:w=>pair(w.ladder)},
+    {label:"后坐力强度", key:"m_flRecoilMagnitude", dir:-1, get:w=>w.recoil[0], text:w=>pair(w.recoil)},
+    {label:"后坐力浮动", key:"m_flRecoilMagnitudeVariance", dir:-1, get:w=>w.recoilVar[0], text:w=>pair(w.recoilVar)},
+    {label:"后坐角度浮动", key:"m_flRecoilAngleVariance", dir:0, get:w=>w.angleVar[0], text:w=>pair(w.angleVar)},
+    {label:"站立精度恢复", key:"m_flRecoveryTimeStand", dir:-1, get:w=>w.recStand, unit:"s"},
+    {label:"下蹲精度恢复", key:"m_flRecoveryTimeCrouch", dir:-1, get:w=>w.recCrouch, unit:"s"},
+    {label:"瞄准档位", key:"m_nZoomLevels", dir:0, get:w=>w.zoom},
+    {label:"瞄准 FOV", key:"m_nZoomFOV1 / 2", dir:0, text:w=>w.fov},
+  ]},
+  { title:"移速相关", note:"mobility", rows:[
+    {label:"移动速度", key:"m_flMaxSpeed[0]", dir:1, get:w=>w.speed[0]},
+    {label:"瞄准移速", key:"m_flMaxSpeed[1]", dir:1, get:w=>w.speed[1]},
+    {label:"瞄准移速留存", key:"speed[1] / speed[0]", dir:1, get:w=>Math.round(w.speed[1]/w.speed[0]*100), unit:"%"},
+    {label:"开火移速系数", key:"m_flAttackMovespeedFactor", dir:1, get:w=>w.moveFactor},
+    {label:"武器重量", key:"m_iWeight", dir:-1, get:w=>w.weight},
+  ]},
+  { title:"价格 / 击杀奖励", note:"economy", rows:[
+    {label:"购买价格", key:"m_nPrice", dir:-1, get:w=>w.price, unit:"$"},
+    {label:"击杀奖励", key:"m_nKillAward", dir:1, get:w=>w.kill, unit:"$"},
+    {label:"一杀回本比", key:"killAward / price", dir:1, get:w=>Math.round(w.kill/w.price*100), unit:"%"},
+    {label:"每 100 伤害成本", key:"price / damage × 100", dir:-1, get:w=>Math.round(w.price/w.damage*100), unit:"$"},
+  ]},
+];
+
+let cur = "awp";
+const $ = s => document.querySelector(s);
+
+function chipHtml(id,w){
+  return `<button class="chip${id===cur?" on":""}" data-id="${id}"><span>${w.name}</span><small>$${w.price} · ${w.damage} dmg</small></button>`;
+}
+
+function cardHtml(w,side){
+  return `<div class="tag">${side==="l"?"固定对比基准":"当前对比对象"}</div>
+    <h2>${w.name}</h2>
+    <div class="meta"><b>${w.type}</b> · _base = ${w.base} · <code>${w.full}</code></div>
+    <div class="meta">伤害 <b>${w.damage}</b> · 爆头 <b>${hsDmg(w)}</b> · 射速 <b>${rpm(w)}</b> RPM · 价格 <b>$${w.price}</b></div>`;
+}
+
+function rowHtml(r,a,b){
+  if(r.bool){
+    const va=r.bool(a), vb=r.bool(b);
+    return `<div class="row">
+      <div class="side l" data-w="${a.name}"><span class="flag ${va?"y":""}">${va?"是":"否"}</span></div>
+      <div class="name">${r.label}<i>${r.key}</i></div>
+      <div class="side r" data-w="${b.name}"><span class="flag ${vb?"y":""}">${vb?"是":"否"}</span></div>
+    </div>`;
+  }
+  const na = r.get?r.get(a):null, nb = r.get?r.get(b):null;
+  const ta = r.text?r.text(a):fmt(na), tb = r.text?r.text(b):fmt(nb);
+  const unit = r.unit?`<u>${r.unit}</u>`:"";
+  let cla="tie", clb="tie", wa=50, wb=50, dA="", dB="";
+  if(na!==null && nb!==null){
+    const max = Math.max(Math.abs(na),Math.abs(nb)) || 1;
+    wa = Math.max(6,Math.abs(na)/max*100);
+    wb = Math.max(6,Math.abs(nb)/max*100);
+    if(r.dir!==0 && na!==nb){
+      const aWin = r.dir===1 ? na>nb : na<nb;
+      cla = aWin?"win":"lose"; clb = aWin?"lose":"win";
+      const pA = nb!==0 ? (na-nb)/Math.abs(nb)*100 : 0;
+      const pB = na!==0 ? (nb-na)/Math.abs(na)*100 : 0;
+      const sig = p => (p>0?"+":"")+ (Math.abs(p)>=100?p.toFixed(0):p.toFixed(1)) +"%";
+      dA = `<div class="delta ${aWin?"up":"down"}">${sig(pA)}</div>`;
+      dB = `<div class="delta ${aWin?"down":"up"}">${sig(pB)}</div>`;
+    }
+  }
+  return `<div class="row">
+    <div class="side l ${cla}" data-w="${a.name}">
+      <div><div class="val">${ta}${unit}</div>${r.sub?`<s>${r.sub(a)}</s>`:""}${dA}</div>
+      <div class="bar"><i style="width:${wa}%"></i></div>
+    </div>
+    <div class="name">${r.label}<i>${r.key}</i></div>
+    <div class="side r ${clb}" data-w="${b.name}">
+      <div class="bar"><i style="width:${wb}%"></i></div>
+      <div><div class="val">${tb}${unit}</div>${r.sub?`<s>${r.sub(b)}</s>`:""}${dB}</div>
+    </div>
+  </div>`;
+}
+
+function render(){
+  const a = W.m14, b = W[cur];
+  $("#chips").innerHTML = Object.keys(W).filter(k=>k!=="m14").map(k=>chipHtml(k,W[k])).join("");
+  $("#cardL").innerHTML = cardHtml(a,"l");
+  $("#cardR").innerHTML = cardHtml(b,"r");
+  $("#groups").innerHTML = GROUPS.map((g,i)=>`
+    <section class="group">
+      <div class="ghead">
+        <div class="gnum"><span>${i+1}</span></div>
+        <div class="gtitle">${g.title}</div>
+        <div class="gnote">${g.note}</div>
+      </div>
+      ${g.rows.map(r=>rowHtml(r,a,b)).join("")}
+    </section>`).join("");
+  $("#chips").querySelectorAll(".chip").forEach(c=>{
+    c.onclick = ()=>{ cur = c.dataset.id; render(); };
+  });
+}
+render();
+</script>
+</body>
+</html>
